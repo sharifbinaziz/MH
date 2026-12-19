@@ -309,7 +309,7 @@ export default function Home() {
                 role: "Assistant Director",
                 exp: "3 Years Experience",
                 phone: "016767732",
-                image: null,
+                image: imrulImg,
               },
             ].map((m, i) => (
               <motion.div
