@@ -2,19 +2,13 @@ import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
-// Professional mentor portraits
-import bandhonImg from "../assets/mentors/bandhon.jpg";
-import nahianImg from "../assets/mentors/nahian.jpg";
-import irfanImg from "../assets/mentors/irfan.jpg";
-import imrulImg from "../assets/mentors/imrul.jpg";
-
 export default function Home() {
   const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800 font-sans">
       {/* Navigation */}
-      <nav className="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-gray-100">
+      <nav className="bg-white shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <h1 className="text-2xl font-bold text-sky-600">Mentors Hub</h1>
@@ -31,7 +25,7 @@ export default function Home() {
       </nav>
 
       {/* Banner Section */}
-      <div className="bg-gradient-to-r from-sky-600 to-indigo-700 text-white py-24 px-4">
+      <div className="bg-linear-to-r from-sky-500 to-sky-600 text-white py-20 px-4">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
             আপনার উজ্জ্বল ভবিষ্যতের <br /> নির্ভরযোগ্য সঙ্গী
@@ -50,7 +44,7 @@ export default function Home() {
       </div>
 
       {/* Our Courses Section */}
-      <div className="py-20 px-4 bg-white">
+      <div className="py-16 px-4 bg-blue-400">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-12">
             আমাদের কোর্সসমূহ
@@ -260,7 +254,7 @@ export default function Home() {
 
 
       {/* Our Team Section */}
-      <div className="py-20 px-4 bg-gradient-to-b from-white to-sky-50">
+      <div className="py-20 px-4 bg-linear-to-brom-white to-sky-50">
         <div className="max-w-7xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 30 }}
@@ -288,28 +282,24 @@ export default function Home() {
                 role: "Director, Oxygen Branch",
                 exp: "15 Years Experience",
                 phone: "01638278284",
-                image: bandhonImg,
               },
               {
                 name: "Shamsul Huda Md Nahian",
                 role: "Director, Baluchora Branch",
                 exp: "5 Years Experience",
                 phone: "01608-930284",
-                image: nahianImg,
               },
               {
                 name: "Irfan Bin Younus",
                 role: "Director",
                 exp: "7 Years Experience",
                 phone: "01859295988",
-                image: irfanImg,
               },
               {
                 name: "Imrul Ahsan",
                 role: "Assistant Director",
                 exp: "3 Years Experience",
                 phone: "016767732",
-                image: imrulImg,
               },
             ].map((m, i) => (
               <motion.div
@@ -330,27 +320,20 @@ export default function Home() {
                     damping: 20,
                   },
                 }}
-                className="bg-white rounded-2xl p-8 shadow-md hover:shadow-2xl transition text-center relative overflow-hidden group"
+                className="bg-white rounded-xl p-6 shadow-sm hover:shadow-xl transition"
               >
-                {/* Subtle top accent */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 to-sky-600"></div>
+                <div className="absolute -top-4 right-4 bg-sky-600 text-white text-xs px-3 py-1 rounded-full shadow">
+                  DIRECTOR
+                </div>
 
-                {m.image ? (
-                  <img
-                    src={m.image}
-                    alt={m.name}
-                    className="w-36 h-36 mx-auto mb-6 rounded-full object-cover shadow-lg border-4 border-white group-hover:scale-105 transition duration-300"
-                  />
-                ) : (
-                  <div className="w-36 h-36 mx-auto mb-6 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center text-5xl text-white shadow-lg">
-                    👔
-                  </div>
-                )}
+                <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-linear-to-br from-sky-400 to-sky-600 flex items-center justify-center text-3xl text-white shadow-md">
+                  👑
+                </div>
 
-                <h4 className="text-xl font-bold text-gray-800 mb-1">{m.name}</h4>
-                <p className="text-sky-600 font-semibold text-sm mb-2">{m.role}</p>
-                <p className="text-gray-500 text-sm">{m.exp}</p>
-                <p className="text-gray-400 text-sm mt-3">📞 {m.phone}</p>
+                <h4 className="text-lg font-bold text-gray-800">{m.name}</h4>
+                <p className="text-sky-600 font-semibold">{m.role}</p>
+                <p className="text-gray-500 text-sm mt-1">{m.exp}</p>
+                <p className="text-gray-400 text-sm mt-2">📞 {m.phone}</p>
               </motion.div>
             ))}
           </div>
@@ -414,7 +397,7 @@ export default function Home() {
       </div>
 
       {/* Features Section */}
-      <div className="py-20 px-4 bg-gradient-to-b from-sky-50 to-white">
+      <div className="py-20 px-4 bg-linear-to-b from-sky-50 to-white">
         <div className="max-w-7xl mx-auto">
           {/* Heading */}
           <motion.h2
@@ -481,7 +464,7 @@ export default function Home() {
                 <div className="absolute inset-0 rounded-2xl bg-linear-to-br from-sky-400/10 to-sky-600/10 opacity-0 group-hover:opacity-100 transition duration-300 blur-xl"></div>
 
                 {/* Icon */}
-                <div className="relative w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center text-3xl text-white shadow-lg">
+                <div className="relative w-20 h-20 mx-auto mb-6 rounded-full bg-linear-to-br from-sky-400 to-sky-600 flex items-center justify-center text-3xl text-white shadow-lg">
                   {f.icon}
                 </div>
 

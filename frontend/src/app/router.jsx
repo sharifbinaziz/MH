@@ -1,4 +1,4 @@
-import { createHashRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import Home from "../pages/Home";
 import LoginSelect from "../pages/LoginSelect";
 import AdminLogin from "../pages/AdminLogin";
@@ -30,7 +30,7 @@ import StudentResults from "../pages/student/StudentResults";
 import StudentNotices from "../pages/student/StudentNotices";
 import TeacherClassManagement from "../pages/TeacherClassManagement";
 
-export const router = createHashRouter([
+export const router = createBrowserRouter([
   { path: "/", element: <Home /> },
   { path: "/login", element: <LoginSelect /> },
   { path: "/login/admin", element: <AdminLogin /> },

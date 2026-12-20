@@ -1,13 +1,8 @@
 import axios from "axios";
 
-// Opened by double-clicking dist/index.html (file://) -> talk to the local backend.
-// Served by the backend or Vite -> use the configured URL.
-const baseURL =
-  window.location.protocol === "file:"
-    ? "http://localhost:5000/api"
-    : import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-
-const api = axios.create({ baseURL });
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+});
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("accessToken");
