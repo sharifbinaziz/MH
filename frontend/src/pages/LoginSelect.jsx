@@ -80,19 +80,19 @@ export default function LoginSelect() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 relative">
+    <div className="flex items-center justify-center min-h-screen bg-black relative">
       {/* Full-screen loader overlay */}
       {loading && (
-        <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-20 backdrop-blur-[2px]">
+        <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-20 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 border-4 border-sky-200 border-t-sky-600 rounded-full animate-spin"></div>
+            <div className="w-12 h-12 border-4 border-teal-200 border-t-teal-500 rounded-full animate-spin"></div>
             <p className="text-white font-medium">Logging in...</p>
           </div>
         </div>
       )}
 
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md relative z-10">
-        <h2 className="text-2xl font-bold text-center mb-6">Mentors Hub Login</h2>
+      <div className="bg-zinc-900 border border-white/10 p-8 rounded-3xl shadow-2xl w-full max-w-md relative z-10">
+        <h2 className="text-2xl font-black text-center mb-6 text-white">Mentors Hub Login</h2>
 
         <div className="mb-6">
           <label className="block text-sm font-medium text-gray-700 mb-2">Select Role</label>
@@ -124,7 +124,7 @@ export default function LoginSelect() {
               value={formData.identifier}
               onChange={handleChange}
               placeholder={role === "admin" ? "admin@example.com" : `Enter ${role} ID`}
-              className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-black"
+              className="w-full bg-zinc-800 border border-white/20 rounded-xl p-3 text-white focus:outline-none focus:border-teal-500"
               required
             />
           </div>
@@ -160,7 +160,7 @@ export default function LoginSelect() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-black text-white py-2 rounded font-semibold hover:bg-gray-800 transition disabled:opacity-60"
+              className="w-full bg-teal-500 text-black py-3 rounded-full font-black hover:bg-teal-400 transition disabled:opacity-60"
           >
             {loading ? "Please wait..." : "Login as "}
             {!loading && <span className="capitalize">{role}</span>}
@@ -168,7 +168,7 @@ export default function LoginSelect() {
         </form>
         <button
           onClick={() => navigate("/")}
-          className="w-full mt-4 text-gray-500 hover:text-black hover:underline text-sm text-center"
+          className="w-full mt-4 text-gray-400 hover:text-teal-400 hover:underline text-sm text-center"
         >
           ← Back to Home
         </button>
