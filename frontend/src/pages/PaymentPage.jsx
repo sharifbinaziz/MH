@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { todayDhaka } from "../utils/date";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     addPayment,
@@ -13,7 +14,7 @@ export default function PaymentPage() {
 
     const [formData, setFormData] = useState({
         userId: "",
-        date: new Date().toISOString().split("T")[0],
+        date: todayDhaka(),
         amount: "",
         comment: "",
     });
@@ -48,7 +49,7 @@ export default function PaymentPage() {
             setMessage("Payment recorded successfully!");
             setFormData({
                 userId: "",
-                date: new Date().toISOString().split("T")[0],
+                date: todayDhaka(),
                 amount: "",
                 comment: "",
             });

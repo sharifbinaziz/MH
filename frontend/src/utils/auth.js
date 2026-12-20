@@ -1,7 +1,7 @@
 export const getToken = () => {
-  return localStorage.getItem("token");
+  return localStorage.getItem("accessToken");
 };
 
 export const isAdminLoggedIn = () => {
-  return !!getToken();
+  return !!getToken() && localStorage.getItem("role") === "admin";
 };

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { todayDhaka } from "../utils/date";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     markAttendance,
@@ -12,7 +13,7 @@ export default function AttendancePage() {
     const navigate = useNavigate();
 
     const [idInput, setIdInput] = useState("");
-    const [dateInput, setDateInput] = useState(new Date().toISOString().split("T")[0]);
+    const [dateInput, setDateInput] = useState(todayDhaka());
     const [message, setMessage] = useState("");
 
     const [historySearchId, setHistorySearchId] = useState("");

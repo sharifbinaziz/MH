@@ -24,7 +24,9 @@ export default function AdminLogin() {
         password,
       });
 
-      localStorage.setItem("token", res.data.token || res.data.accessToken);
+      localStorage.setItem("accessToken", res.data.accessToken);
+      localStorage.setItem("refreshToken", res.data.refreshToken);
+      localStorage.setItem("role", "admin");
       navigate("/admin/dashboard");
     } catch (error) {
       alert("Login failed");

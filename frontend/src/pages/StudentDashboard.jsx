@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { searchStudents } from "../services/adminService"; // Reusing the search function
+import { searchStudents, logout } from "../services/adminService"; // Reusing the search function
 
 export default function StudentDashboard() {
     const navigate = useNavigate();
@@ -8,7 +8,8 @@ export default function StudentDashboard() {
     const [userInstitution, setUserInstitution] = useState(localStorage.getItem("userInstitution") || "");
     const userId = localStorage.getItem("userIdentifier") || "N/A";
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        await logout();
         localStorage.clear();
         navigate("/login");
     };
