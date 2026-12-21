@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard | Mentors Hub</title>
-  <link rel="manifest" href="/admin-app/manifest.webmanifest">
+  <link rel="manifest" href="/app/admin.webmanifest">
   <meta name="theme-color" content="#0d47a1">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MH Admin">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="/admin-app/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
   <style>
     .dashboard { max-width: 1000px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
@@ -33,7 +33,7 @@
     <div class="container">
       <div class="logo"><img src="images/logo.png" alt="Mentors Hub Logo" class="logo-img" style="height:50px;"></div>
       <div style="display:flex; gap:10px; align-items:center;">
-      <button id="install-btn" onclick="installApp()" style="display:none; background:transparent; color:#fff; padding:8px 16px; border:2px solid #ffca28; border-radius:20px; cursor:pointer;">📲 Install app</button>
+      <button id="install-btn" onclick="installApp()" style="display:none; background:transparent; color:#fff; padding:8px 16px; border:2px solid #ffca28; border-radius:20px; cursor:pointer;">Install app</button>
       <button onclick="logout()" style="background:#ffca28; color:#0d47a1; padding:8px 16px; border:none; border-radius:20px; cursor:pointer;">Logout</button>
       </div>
     </div>
@@ -131,7 +131,7 @@
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       alert(ios
         ? 'To install: tap the Share button in Safari, then "Add to Home Screen".'
-        : 'To install: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".');
+        : 'To install: open your browser menu (three-dot menu) and tap "Install app" or "Add to Home screen".');
     }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   </script>
