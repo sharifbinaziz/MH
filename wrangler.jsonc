@@ -4,6 +4,12 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-10-01",
 
+  // Builds frontend/dist automatically before every "wrangler deploy" and "wrangler dev"
+  "build": {
+    "command": "npm run build",
+    "watch_dir": "frontend/src"
+  },
+
   "assets": {
     "directory": "./frontend/dist",
     "binding": "ASSETS",

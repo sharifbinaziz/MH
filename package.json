@@ -6,7 +6,7 @@
     "dev:api": "wrangler dev",
     "dev:web": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend install && npm --prefix frontend run build",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "wrangler deploy",
     "db:migrate:local": "wrangler d1 migrations apply mentorshub-db --local",
     "db:migrate": "wrangler d1 migrations apply mentorshub-db --remote",
     "admin:seed": "node scripts/seed-admin.mjs"
