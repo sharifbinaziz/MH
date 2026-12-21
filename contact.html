@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | Mentors Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .contact-form {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .contact-form input, .contact-form textarea, .contact-form select {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-family: inherit;
+    }
+    .contact-form button {
+      background: #0d47a1;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">
+        <img src="images/logo.png" alt="Mentors Hub Logo" class="logo-img">
+      </div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html">Courses</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="gallery.html">Memories</a></li>
+          <li><a href="contact.html" class="active">Contact</a></li>
+          <li><a href="login.html" class="btn-login">Login</a></li>
+        </ul>
+      </nav>
+      <div class="mobile-menu"><i class="fas fa-bars"></i></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2>Contact & Admission</h2>
+      <p style="text-align:center; margin-bottom:2rem;">আবেদন পাঠান – Send your application or inquiry.</p>
+      <div class="contact-form">
+        <form onsubmit="alert('Thank you! We will contact you soon.'); return false;">
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Email" required>
+          <input type="tel" placeholder="Phone Number" required>
+          <select required>
+            <option value="">Select Course Interest</option>
+            <option>HSC English</option>
+            <option>HSC Mathematics</option>
+            <option>Science Group</option>
+            <option>Business Studies</option>
+            <option>Crash Course</option>
+            <option>Personal Mentorship</option>
+          </select>
+          <textarea placeholder="Message" rows="5"></textarea>
+          <button type="submit">Send Application</button>
+        </form>
+      </div>
+      <div style="text-align:center; margin-top:2rem;">
+        <p><strong>Email:</strong> info@mentorshub.com</p>
+        <p><strong>Phone:</strong> +880 XXXX-XXXXXX</p>
+        <p>Visit our campus for a free counseling session.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="copyright">
+        <p>Copyright© 2026 Mentors Hub. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard | Mentors Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .dashboard { max-width: 800px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body onload="checkAuth('teacher')">
+  <header>
+    <div class="container">
+      <div class="logo"><img src="images/logo.png" alt="Mentors Hub Logo" class="logo-img" style="height:50px;"></div>
+      <button onclick="logout()" style="background:#ffca28; color:#0d47a1; padding:8px 16px; border:none; border-radius:20px; cursor:pointer;">Logout</button>
+    </div>
+  </header>
+  <div class="dashboard">
+    <h2>Teacher Dashboard</h2>
+    <p>Welcome, Mentor! Manage classes, students, and materials.</p>
+    <ul>
+      <li>My Classes</li>
+      <li>Student List</li>
+      <li>Upload Materials</li>
+      <li>Attendance</li>
+      <li>Schedule</li>
+    </ul>
+  </div>
+  <script src="js/script.js"></script>
+</body>
+</html>
