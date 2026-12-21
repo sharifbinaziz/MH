@@ -27,6 +27,7 @@ export const nav = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Courses", href: "#courses" },
+  { label: "Gallery", href: "#gallery" },
   { label: "Branches", href: "#branches" },
   { label: "Team", href: "#team" },
   { label: "Contact", href: "#contact" },
@@ -55,11 +56,12 @@ export const branches = [
   { label: "Campus 02", title: "ক্যাম্পাস–২", address: "অক্সিজেন মোড়,\nবাগদাদ বেকারির বিপরীতে\n(তারেক ভবন) ৩য় তলা।", phone: "01620509752" },
 ];
 
+// photo: file in frontend/public/images/team (square picture). Remove the photo line to show initials instead.
 export const management = [
-  { name: "Bandhon Mallik", role: "Director, Oxygen Branch", exp: "15 Years Experience", phone: "01638278284" },
-  { name: "Shamsul Huda Md Nahian", role: "Director, Baluchora Branch", exp: "5 Years Experience", phone: "01608-930284" },
-  { name: "Irfan Bin Younus", role: "Director", exp: "7 Years Experience", phone: "01859295988" },
-  { name: "Imrul Ahsan", role: "Assistant Director", exp: "3 Years Experience", phone: "016767732" },
+  { name: "Bandhon Mallik", photo: "/images/team/bandhon.jpg", role: "Director, Oxygen Branch", exp: "15 Years Experience", phone: "01638278284" },
+  { name: "Shamsul Huda Md Nahian", photo: "/images/team/nahian.jpg", role: "Director, Baluchora Branch", exp: "5 Years Experience", phone: "01608-930284" },
+  { name: "Irfan Bin Younus", photo: "/images/team/irfan.jpg", role: "Director", exp: "7 Years Experience", phone: "01859295988" },
+  { name: "Imrul Ahsan", photo: "/images/team/imrul.jpg", role: "Assistant Director", exp: "3 Years Experience", phone: "016767732" },
 ];
 
 export const teachers = [
@@ -73,4 +75,15 @@ export const teachers = [
   { name: "Salehin", subject: "CU – Physics" },
   { name: "Durjoy", subject: "CU – Biology" },
   { name: "Fahim", subject: "NU – English" },
+];
+
+// Photos for the gallery. Put the image files in frontend/public/images and list them here.
+// w / h = real width and height of the file in pixels (keeps the page from jumping while photos load).
+export const gallery = [
+  { src: "/images/student-carnival-2026.jpg", w: 1600, h: 1200, caption: "Student Carnival 2026", alt: "Student Carnival 2026 at Mentors Hub: students sitting together, one playing guitar" },
+  { src: "/images/smart-classroom-1.jpg", w: 590, h: 443, caption: "স্মার্ট ক্লাসরুম", alt: "Students studying in a classroom with a smart display board" },
+  { src: "/images/memories-wall-1.jpg", w: 1200, h: 1600, caption: "শিক্ষার্থীদের ভালোবাসার বার্তা", alt: "Handwritten thank-you note from a student on the Mentors Hub memories wall" },
+  { src: "/images/students-group.jpg", w: 590, h: 443, caption: "আমাদের শিক্ষার্থীরা", alt: "Group photo of Mentors Hub students at a photo frame" },
+  { src: "/images/smart-classroom-2.jpg", w: 590, h: 443, caption: "স্মার্ট বোর্ডে পাঠদান", alt: "Class in progress with lessons shown on a smart display board" },
+  { src: "/images/memories-wall-2.jpg", w: 1200, h: 1600, caption: "স্মৃতির দেয়াল", alt: "The Mentors Hub memories wall covered with students' sticky notes" },
 ];

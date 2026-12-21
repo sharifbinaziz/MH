@@ -38,18 +38,18 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="p-6 relative min-h-screen flex items-center justify-center bg-black">
+    <div className="p-6 relative min-h-screen flex items-center justify-center bg-gray-100">
       {loading && (
-        <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-20 backdrop-blur-sm">
+        <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-20 backdrop-blur-[2px]">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 border-4 border-teal-200 border-t-teal-500 rounded-full animate-spin"></div>
+            <div className="w-12 h-12 border-4 border-sky-200 border-t-sky-600 rounded-full animate-spin"></div>
             <p className="text-white font-medium">Signing in...</p>
           </div>
         </div>
       )}
 
-      <div className="bg-zinc-900 border border-white/10 p-8 rounded-3xl shadow-2xl w-full max-w-sm relative z-10">
-        <h2 className="text-2xl font-black mb-6 text-center text-white">Admin Login</h2>
+      <div className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm relative z-10">
+        <h2 className="text-xl font-bold mb-4">Admin Login</h2>
 
         <form onSubmit={handleLogin} className="space-y-3">
           <input

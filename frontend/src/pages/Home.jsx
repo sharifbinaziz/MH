@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import SiteHeader from "../components/site/SiteHeader";
 import SiteFooter from "../components/site/SiteFooter";
 import Reveal from "../components/site/Reveal";
-import { site, features, courses, branches, management, teachers, telHref, toBn } from "../data/siteContent";
+import Gallery from "../components/site/Gallery";
+import { site, features, courses, gallery, branches, management, teachers, telHref, toBn } from "../data/siteContent";
 
 // Small helpers ---------------------------------------------------------
 const initials = (name) => name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -141,14 +142,22 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ===== GALLERY ===== */}
+      <section id="gallery" className="scroll-mt-20 border-t border-white/10 bg-zinc-950 px-5 py-24 sm:px-8">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Gallery" title="আমাদের মুহূর্তগুলো" text="ক্লাসরুম, অনুষ্ঠান আর শিক্ষার্থীদের স্মৃতি" />
+          <Gallery items={gallery} />
+        </div>
+      </section>
+
       {/* ===== BRANCHES ===== */}
-      <section id="branches" className="scroll-mt-20 border-y border-white/10 bg-zinc-950 px-5 py-24 sm:px-8">
+      <section id="branches" className="scroll-mt-20 border-y border-white/10 px-5 py-24 sm:px-8">
         <div className="mx-auto max-w-5xl">
           <SectionTitle eyebrow="Branches" title="আমাদের শাখাসমূহ" />
           <div className="grid gap-6 md:grid-cols-2">
             {branches.map((b, i) => (
               <Reveal key={b.title} delay={i * 0.1} className="h-full">
-                <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-black p-9 transition duration-300 hover:border-white/40">
+                <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-zinc-950 p-9 transition duration-300 hover:border-white/40">
                   <p className="text-xs font-bold uppercase tracking-[0.3em] text-sky-400">{b.label}</p>
                   <h3 className="mt-3 font-display text-3xl font-extrabold">{b.title}</h3>
                   <p className="mt-5 grow whitespace-pre-line text-lg leading-relaxed text-zinc-300">{b.address}</p>
@@ -171,12 +180,18 @@ export default function Home() {
           <div className="mb-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {management.map((m, i) => (
               <Reveal key={m.name} delay={i * 0.08} className="h-full">
-                <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-7 text-center transition duration-300 hover:-translate-y-1 hover:border-white/40">
-                  <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-white font-display text-3xl font-extrabold text-black">{initials(m.name)}</div>
-                  <h4 className="text-lg font-bold">{m.name}</h4>
-                  <p className="mt-1 font-semibold text-sky-400">{m.role}</p>
-                  <p className="mt-1 text-sm text-zinc-400">{m.exp}</p>
-                  <a href={telHref(m.phone)} className="mt-4 inline-block text-sm text-zinc-300 transition hover:text-white">📞 {m.phone}</a>
+                <div className="h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] text-center transition duration-300 hover:-translate-y-1 hover:border-white/40">
+                  {m.photo ? (
+                    <img src={m.photo} alt={m.name} width="640" height="640" loading="lazy" className="aspect-square w-full object-cover object-top" />
+                  ) : (
+                    <div className="flex aspect-square w-full items-center justify-center bg-white font-display text-6xl font-extrabold text-black">{initials(m.name)}</div>
+                  )}
+                  <div className="p-6">
+                    <h4 className="text-lg font-bold">{m.name}</h4>
+                    <p className="mt-1 font-semibold text-sky-400">{m.role}</p>
+                    <p className="mt-1 text-sm text-zinc-400">{m.exp}</p>
+                    <a href={telHref(m.phone)} className="mt-4 inline-block text-sm text-zinc-300 transition hover:text-white">📞 {m.phone}</a>
+                  </div>
                 </div>
               </Reveal>
             ))}
