@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mentorshub.mentorshub12.workers.dev/sitemap.xml
