@@ -1,289 +1,215 @@
-import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import SiteHeader from "../components/site/SiteHeader";
+import SiteFooter from "../components/site/SiteFooter";
+import Reveal from "../components/site/Reveal";
+import { site, features, courses, branches, management, teachers, telHref, toBn } from "../data/siteContent";
 
+// Small helpers ---------------------------------------------------------
+const initials = (name) => name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+function SectionTitle({ eyebrow, title, text }) {
+  return (
+    <Reveal className="mx-auto mb-14 max-w-3xl text-center">
+      <p className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-sky-400">{eyebrow}</p>
+      <h2 className="font-display text-3xl font-extrabold leading-tight text-white sm:text-5xl">{title}</h2>
+      <div className="mx-auto mt-6 h-px w-16 bg-white/40" />
+      {text && <p className="mt-6 text-zinc-400">{text}</p>}
+    </Reveal>
+  );
+}
+
+// Page ------------------------------------------------------------------
 export default function Home() {
-  const navigate = useNavigate();
-
-  const courses = [
-    {
-      title: "ষষ্ঠ – অষ্টম শ্রেণি (Class 6 – 8)",
-      features: [
-        "নিয়মিত কোচিং",
-        "অভিজ্ঞ শিক্ষক দ্বারা পাঠদান",
-        "সকল বিভাগ (বিজ্ঞান / বাণিজ্য / মানবিক)",
-      ],
-      price: "৳ ১,৫০০ / মাস",
-    },
-    {
-      title: "নবম – দশম শ্রেণি (Class 9 – 10)",
-      features: [
-        "বোর্ড ফোকাসড নিয়মিত কোচিং",
-        "মডেল টেস্ট ও রিভিশন",
-        "বিজ্ঞান / বাণিজ্য / মানবিক",
-      ],
-      price: "৳ ২,০০০ / মাস",
-    },
-    {
-      title: "দশম শ্রেণি স্পেশাল ব্যাচ",
-      features: [
-        "বিশেষ প্রস্তুতি প্রোগ্রাম",
-        "পরীক্ষা ভিত্তিক গাইডলাইন",
-        "অতিরিক্ত কেয়ার ও সাপোর্ট",
-      ],
-      price: "৳ ২,৫০০",
-      special: true,
-    },
-    {
-      title: "একাদশ – দ্বাদশ (বিজ্ঞান বিভাগ)",
-      features: [
-        "নিয়মিত ক্লাস",
-        "কনসেপ্ট ক্লিয়ারিং",
-        "পরীক্ষা ও মূল্যায়ন",
-      ],
-      price: "৳ ৩,০০০ / মাস",
-    },
-    {
-      title: "একাদশ – দ্বাদশ (বাণিজ্য / মানবিক)",
-      features: [
-        "নিয়মিত কোচিং",
-        "সহজ ও গুছানো পড়াশোনা",
-        "বিশেষ গাইডলাইন",
-      ],
-      price: "৳ ২,৫০০ / মাস",
-    },
-    {
-      title: "Mentors Art Academy",
-      features: [
-        "চিত্রাঙ্কন ও সৃজনশীল প্রশিক্ষণ",
-        "শিশু ও কিশোরদের জন্য উপযোগী",
-        "সৃজনশীলতা বিকাশ",
-      ],
-      price: "৳ ১,৫০০ / মাস",
-    },
-    {
-      title: "Mentors English Academy",
-      features: [
-        "ইংরেজি ভাষা দক্ষতা উন্নয়ন",
-        "গ্রামার ও স্পোকেন প্র্যাকটিস",
-        "বিশেষ ট্রেইনার দ্বারা ক্লাস",
-      ],
-      price: "৳ ১,৫০০ / মাস",
-    },
-  ];
-
-  const branches = [
-    {
-      title: "অক্সিজেন মোড় ক্যাম্পাস",
-      address: "অক্সিজেন মোড়, চট্টগ্রাম",
-      phone: "০১৮৮৬২৯৫৯৮৮",
-    },
-    {
-      title: "বালুচড়া ক্যাম্পাস",
-      address: "বালুচড়া, চট্টগ্রাম",
-      phone: "০১৬২০৫০৯৭৫২",
-    },
-  ];
-
-  const management = [
-    { name: "Bandhon Mallik", role: "Director, Oxygen Branch", exp: "15 Years Experience", phone: "01638278284" },
-    { name: "Shamsul Huda Md Nahian", role: "Director, Baluchora Branch", exp: "5 Years Experience", phone: "01608-930284" },
-    { name: "Irfan Bin Younus", role: "Director", exp: "7 Years Experience", phone: "01859295988" },
-    { name: "Imrul Ahsan", role: "Director", exp: "Experience", phone: "" },
-  ];
+  const strip = Array.from({ length: 8 }, () => `${site.tagline} · ${site.name.toUpperCase()} · `).join("");
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-teal-500 selection:text-white">
-      {/* Navigation - sticky, modern, dark */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <motion.h1
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="text-2xl md:text-3xl font-black tracking-tight"
-          >
-            MENTORS<span className="text-teal-400">HUB</span>
-          </motion.h1>
-          <Link
-            to="/login"
-            className="px-6 py-2.5 bg-teal-500 hover:bg-teal-400 text-black font-bold rounded-full transition-all duration-300 hover:scale-105"
-          >
-            লগইন করুন
+    <div className="min-h-screen bg-black text-white">
+      <SiteHeader />
+
+      {/* ===== HERO ===== */}
+      <section id="home" className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 pb-20 pt-32 text-center">
+        {site.heroImage && <img src={site.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+        <div className={`absolute inset-0 ${site.heroImage ? "bg-black/65" : "bg-gradient-to-b from-transparent via-transparent to-black"}`} />
+        <img src="/logo-mark.png" alt="" aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 hidden w-[34rem] opacity-[0.06] md:block" />
+
+        <div className="relative z-10 mx-auto max-w-5xl">
+          <Reveal>
+            <img src="/logo-mark.png" alt="Mentors Hub" className="mx-auto mb-8 h-16 w-auto sm:h-20" />
+            <p className="mb-6 text-xs font-bold uppercase tracking-[0.4em] text-sky-400">Welcome to {site.name}</p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <h1 className="font-display text-5xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl">{site.tagline}</h1>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <p className="mx-auto mt-8 max-w-2xl text-xl font-semibold text-white sm:text-2xl">{site.heroTitleBn}</p>
+            <p className="mx-auto mt-4 max-w-2xl text-zinc-400">{site.heroTextBn}</p>
+          </Reveal>
+          <Reveal delay={0.3} className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <Link to="/login" className="w-full rounded-full bg-white px-9 py-3.5 text-base font-bold text-black transition hover:bg-sky-400 sm:w-auto">
+              যাত্রা শুরু করুন
+            </Link>
+            <a href="#courses" className="w-full rounded-full border border-white/60 px-9 py-3.5 text-sm font-bold uppercase tracking-[0.2em] text-white transition hover:bg-white hover:text-black sm:w-auto">
+              Our Courses
+            </a>
+          </Reveal>
+        </div>
+
+        <a href="#about" aria-label="Scroll down" className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-white/60 transition hover:text-white">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+        </a>
+      </section>
+
+      {/* ===== MOVING STRIP ===== */}
+      <div className="overflow-hidden border-y border-white/10 bg-white py-4 text-black" aria-hidden="true">
+        <div className="flex w-max animate-marquee whitespace-nowrap font-display text-sm font-extrabold uppercase tracking-[0.3em]">
+          <span>{strip}</span>
+          <span>{strip}</span>
+        </div>
+      </div>
+
+      {/* ===== ABOUT ===== */}
+      <section id="about" className="scroll-mt-20 px-5 py-24 sm:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2">
+          <Reveal>
+            <div className="relative mx-auto max-w-md">
+              <div className="absolute -inset-4 rounded-3xl bg-sky-400/10 blur-2xl" />
+              <div className="relative rounded-3xl border border-white/15 bg-zinc-950 p-10">
+                <img src="/logo-full.png" alt="Mentors Hub - Come to learn" className="mx-auto w-full" />
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-sky-400">About</p>
+            <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-5xl">WELCOME TO MENTORS HUB</h2>
+            <div className="my-6 h-px w-16 bg-white/40" />
+            <p className="text-lg leading-relaxed text-zinc-300">{site.aboutTextBn}</p>
+            <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.25em] text-sky-400">Student Portal</p>
+              <p className="text-zinc-300">{site.portalTextBn}</p>
+              <Link to="/login" className="mt-5 inline-block text-sm font-bold uppercase tracking-[0.2em] text-white underline decoration-white/40 underline-offset-8 transition hover:decoration-sky-400">
+                Login now →
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ===== WHY US ===== */}
+      <section className="border-y border-white/10 bg-zinc-950 px-5 py-24 sm:px-8">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Why us" title="কেন আমরা সেরা?" />
+          <div className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((f, i) => (
+              <Reveal key={f.title} delay={i * 0.08} className="group bg-black p-10 transition hover:bg-zinc-900">
+                <p className="font-display text-5xl font-extrabold text-white/15 transition group-hover:text-sky-400">0{i + 1}</p>
+                <h3 className="mt-6 text-xl font-bold">{f.title}</h3>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== COURSES ===== */}
+      <section id="courses" className="scroll-mt-20 px-5 py-24 sm:px-8">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Courses" title="আমাদের কোর্সসমূহ" />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {courses.map((c, i) => (
+              <Reveal key={c.title} delay={(i % 3) * 0.08} className={`h-full ${i === courses.length - 1 && courses.length % 3 === 1 ? "lg:col-start-2" : ""}`}>
+                <div className={`group relative flex h-full flex-col rounded-2xl border p-7 transition duration-300 hover:-translate-y-1 ${c.special ? "border-sky-400/70 bg-sky-400/[0.06]" : "border-white/10 bg-white/[0.03] hover:border-white/40"}`}>
+                  {c.special && <span className="absolute right-5 top-5 rounded-full bg-sky-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-black">Special</span>}
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-sky-400">{c.label}</p>
+                  <h3 className="mt-3 min-h-14 text-xl font-bold leading-snug">{c.title}</h3>
+                  <ul className="mt-5 grow space-y-3 text-zinc-300">
+                    {c.features.map((f) => (
+                      <li key={f} className="flex gap-3">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-8 flex items-end justify-between border-t border-white/10 pt-5">
+                    <p className="font-display text-2xl font-extrabold">{c.price}</p>
+                    <Link to="/login" className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-400 transition group-hover:text-white">Join →</Link>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== BRANCHES ===== */}
+      <section id="branches" className="scroll-mt-20 border-y border-white/10 bg-zinc-950 px-5 py-24 sm:px-8">
+        <div className="mx-auto max-w-5xl">
+          <SectionTitle eyebrow="Branches" title="আমাদের শাখাসমূহ" />
+          <div className="grid gap-6 md:grid-cols-2">
+            {branches.map((b, i) => (
+              <Reveal key={b.title} delay={i * 0.1} className="h-full">
+                <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-black p-9 transition duration-300 hover:border-white/40">
+                  <p className="text-xs font-bold uppercase tracking-[0.3em] text-sky-400">{b.label}</p>
+                  <h3 className="mt-3 font-display text-3xl font-extrabold">{b.title}</h3>
+                  <p className="mt-5 grow whitespace-pre-line text-lg leading-relaxed text-zinc-300">{b.address}</p>
+                  <a href={telHref(b.phone)} className="mt-8 inline-flex items-center justify-center gap-3 rounded-full border border-white/60 px-6 py-3 text-lg font-bold transition hover:bg-white hover:text-black">
+                    <span aria-hidden="true">📞</span> {toBn(b.phone)}
+                  </a>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== TEAM ===== */}
+      <section id="team" className="scroll-mt-20 px-5 py-24 sm:px-8">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Our team" title="আমাদের টিম" text="অভিজ্ঞ নেতৃত্ব ও দক্ষ শিক্ষকবৃন্দ" />
+
+          <h3 className="mb-8 text-center text-xs font-bold uppercase tracking-[0.35em] text-zinc-400">Management</h3>
+          <div className="mb-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {management.map((m, i) => (
+              <Reveal key={m.name} delay={i * 0.08} className="h-full">
+                <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-7 text-center transition duration-300 hover:-translate-y-1 hover:border-white/40">
+                  <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-white font-display text-3xl font-extrabold text-black">{initials(m.name)}</div>
+                  <h4 className="text-lg font-bold">{m.name}</h4>
+                  <p className="mt-1 font-semibold text-sky-400">{m.role}</p>
+                  <p className="mt-1 text-sm text-zinc-400">{m.exp}</p>
+                  <a href={telHref(m.phone)} className="mt-4 inline-block text-sm text-zinc-300 transition hover:text-white">📞 {m.phone}</a>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <h3 className="mb-8 text-center text-xs font-bold uppercase tracking-[0.35em] text-zinc-400">Teachers</h3>
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5">
+            {teachers.map((t, i) => (
+              <Reveal key={t.name + i} delay={(i % 5) * 0.06} className="h-full">
+                <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center transition duration-300 hover:-translate-y-1 hover:border-white/40">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-white/30 font-display text-xl font-extrabold">{initials(t.name)}</div>
+                  <h4 className="font-bold">{t.name}</h4>
+                  <p className="mt-1 text-sm font-medium text-sky-400">{t.subject}</p>
+                  {t.exp && <p className="mt-1 text-xs text-zinc-500">{t.exp}</p>}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CALL TO ACTION ===== */}
+      <section className="border-t border-white/10 bg-white px-5 py-20 text-center text-black">
+        <Reveal>
+          <h2 className="font-display text-3xl font-extrabold uppercase sm:text-5xl">{site.tagline}</h2>
+          <p className="mx-auto mt-4 max-w-xl text-zinc-700">{site.heroTitleBn}</p>
+          <Link to="/login" className="mt-8 inline-block rounded-full bg-black px-10 py-4 text-sm font-bold uppercase tracking-[0.2em] text-white transition hover:bg-sky-500">
+            Login to portal
           </Link>
-        </div>
-      </nav>
-
-      {/* Hero - Full viewport, cinematic like Nadir / Foy's */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <img
-          src="/hero-bg.jpg"
-          alt="Mentors Hub Campus"
-          className="absolute inset-0 w-full h-full object-cover opacity-40"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black"></div>
-        <div className="relative z-10 text-center px-6 max-w-5xl mx-auto pt-20">
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-teal-400 font-semibold tracking-widest uppercase text-sm md:text-base mb-4"
-          >
-            UNLEASH YOUR POTENTIAL
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="text-5xl md:text-7xl lg:text-8xl font-black leading-tight mb-6"
-          >
-            আপনার উজ্জ্বল<br />ভবিষ্যতের সঙ্গী
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="text-lg md:text-2xl text-gray-300 max-w-2xl mx-auto mb-10 leading-relaxed"
-          >
-            সেরা শিক্ষা, অভিজ্ঞ শিক্ষক এবং সঠিক নির্দেশনা দিয়ে আপনার স্বপ্নকে বাস্তবে পরিণত করুন।
-          </motion.p>
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8 }}
-            onClick={() => navigate("/login")}
-            className="px-10 py-4 bg-teal-500 hover:bg-teal-400 text-black text-lg font-black rounded-full shadow-2xl shadow-teal-500/30 transition-all duration-300 hover:scale-105"
-          >
-            যাত্রা শুরু করুন →
-          </motion.button>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Courses Section */}
-      <section className="py-24 px-6 bg-zinc-950">
-        <div className="max-w-7xl mx-auto">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-4xl md:text-5xl font-black text-center mb-4"
-          >
-            আমাদের কোর্সসমূহ
-          </motion.h2>
-          <p className="text-center text-gray-400 mb-16 text-lg">আপনার শ্রেণি অনুযায়ী সঠিক পথ বেছে নিন</p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {courses.map((course, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                viewport={{ once: true }}
-                className={`relative group bg-zinc-900 border border-white/10 rounded-3xl p-8 hover:border-teal-500/50 transition-all duration-500 hover:shadow-2xl hover:shadow-teal-500/10 ${course.special ? "ring-2 ring-teal-500" : ""}`}
-              >
-                {course.special && (
-                  <span className="absolute -top-3 right-6 bg-teal-500 text-black text-xs font-black px-4 py-1 rounded-full">
-                    SPECIAL
-                  </span>
-                )}
-                <div className="w-14 h-14 bg-teal-500/10 rounded-2xl flex items-center justify-center mb-6 text-2xl">
-                  📚
-                </div>
-                <h3 className="text-xl font-bold mb-4 leading-snug">{course.title}</h3>
-                <ul className="space-y-2 mb-8 text-gray-400">
-                  {course.features.map((f, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="text-teal-400 mt-1">✓</span>
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-2xl font-black text-teal-400">{course.price}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Branches */}
-      <section className="py-24 px-6 bg-black">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-black text-center mb-16">আমাদের ক্যাম্পাস</h2>
-          <div className="grid md:grid-cols-2 gap-10">
-            {branches.map((branch, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="bg-zinc-900/50 border border-white/10 rounded-3xl p-10 hover:border-teal-500/40 transition"
-              >
-                <div className="text-5xl mb-6">📍</div>
-                <h3 className="text-2xl font-bold mb-3">{branch.title}</h3>
-                <p className="text-gray-400 text-lg mb-4">{branch.address}</p>
-                <p className="text-teal-400 font-bold text-xl">📞 {branch.phone}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Team */}
-      <section className="py-24 px-6 bg-zinc-950">
-        <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-4xl md:text-5xl font-black mb-4">আমাদের টিম</h2>
-          <p className="text-gray-400 mb-16 text-lg">অভিজ্ঞ নেতৃত্ব ও দক্ষ শিক্ষকবৃন্দ</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {management.map((person, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.1 }}
-                viewport={{ once: true }}
-                className="bg-black border border-white/10 rounded-3xl p-8 hover:border-teal-500/50 transition"
-              >
-                <div className="w-20 h-20 mx-auto bg-teal-500/20 rounded-full mb-6 flex items-center justify-center text-3xl">
-                  👤
-                </div>
-                <h3 className="font-bold text-lg">{person.name}</h3>
-                <p className="text-teal-400 text-sm mt-1">{person.role}</p>
-                <p className="text-gray-500 text-sm mt-2">{person.exp}</p>
-                {person.phone && <p className="text-gray-400 text-sm mt-1">{person.phone}</p>}
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-black border-t border-white/10 py-16 px-6">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-12">
-          <div>
-            <h3 className="text-2xl font-black mb-4">MENTORS<span className="text-teal-400">HUB</span></h3>
-            <p className="text-gray-400 leading-relaxed">
-              শিক্ষা ও প্রযুক্তির সমন্বয়ে আমরা গড়ছি আগামীর ভবিষ্যৎ। প্রতিটি ছাত্রছাত্রীর মেধা বিকাশে সহায়তা করাই আমাদের লক্ষ্য।
-            </p>
-          </div>
-          <div>
-            <h4 className="font-bold text-lg mb-4">দ্রুত লিংক</h4>
-            <ul className="space-y-2 text-gray-400">
-              <li><Link to="/login" className="hover:text-teal-400 transition">লগইন</Link></li>
-              <li><a href="#" className="hover:text-teal-400 transition">ভর্তি তথ্য</a></li>
-              <li><a href="#" className="hover:text-teal-400 transition">নোটিশ বোর্ড</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-bold text-lg mb-4">যোগাযোগ</h4>
-            <p className="text-gray-300">ক্যাম্পাস-১: ০১৮৮৬২৯৫৯৮৮</p>
-            <p className="text-gray-300">ক্যাম্পাস-২: ০১৬২০৫০৯৭৫২</p>
-            <p className="text-gray-500 mt-4">বালুচড়া ও অক্সিজেন মোড়, চট্টগ্রাম</p>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto border-t border-white/10 mt-12 pt-8 text-center text-gray-500 text-sm">
-          © ২০২৬ Mentors Hub। সর্বস্বত্ব সংরক্ষিত।
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
