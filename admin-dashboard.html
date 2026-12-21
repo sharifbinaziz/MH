@@ -4,29 +4,136 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard | Mentors Hub</title>
+  <link rel="manifest" href="/admin-app/manifest.webmanifest">
+  <meta name="theme-color" content="#0d47a1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MH Admin">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/admin-app/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
   <style>
-    .dashboard { max-width: 800px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .dashboard { max-width: 1000px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .dashboard h3 { color:#0d47a1; margin:1.5rem 0 .75rem; }
+    .user-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; align-items:end; }
+    .user-form input, .user-form select { padding:10px 12px; border:1px solid #ccd; border-radius:8px; font-size:1rem; width:100%; box-sizing:border-box; }
+    .user-form button, .row-btn { background:#0d47a1; color:#fff; border:none; border-radius:8px; padding:10px 16px; cursor:pointer; font-size:.95rem; }
+    .row-btn.danger { background:#c62828; }
+    .row-btn.light { background:#ffca28; color:#0d47a1; }
+    .users-table { width:100%; border-collapse:collapse; margin-top:.5rem; }
+    .users-table th, .users-table td { text-align:left; padding:10px 8px; border-bottom:1px solid #e3e6ee; }
+    .users-table td.actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .tbl-wrap { overflow-x:auto; }
+    #user-msg { margin:.75rem 0 0; font-size:.95rem; min-height:1.2em; }
+    .ok { color:#2e7d32; } .err { color:#c62828; }
   </style>
 </head>
 <body onload="checkAuth('admin')">
   <header>
     <div class="container">
       <div class="logo"><img src="images/logo.png" alt="Mentors Hub Logo" class="logo-img" style="height:50px;"></div>
+      <div style="display:flex; gap:10px; align-items:center;">
+      <button id="install-btn" onclick="installApp()" style="display:none; background:transparent; color:#fff; padding:8px 16px; border:2px solid #ffca28; border-radius:20px; cursor:pointer;">📲 Install app</button>
       <button onclick="logout()" style="background:#ffca28; color:#0d47a1; padding:8px 16px; border:none; border-radius:20px; cursor:pointer;">Logout</button>
+      </div>
     </div>
   </header>
   <div class="dashboard">
     <h2>Admin Dashboard</h2>
     <p>Welcome, Admin! Full control over Mentors Hub platform.</p>
-    <ul>
-      <li>Manage Users (Students & Teachers)</li>
-      <li>Course Management</li>
-      <li>Applications Review</li>
-      <li>Site Settings</li>
-      <li>Reports & Analytics</li>
-    </ul>
+    <h3>Add a Student or Teacher</h3>
+    <form class="user-form" id="user-form" onsubmit="createUser(event)">
+      <select name="role" required>
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+      </select>
+      <input type="text" name="name" placeholder="Full name" required>
+      <input type="email" name="email" placeholder="Email (login)" required>
+      <input type="text" name="password" placeholder="Password (min 8 characters)" minlength="8" required autocomplete="off">
+      <button type="submit">Create account</button>
+    </form>
+    <p id="user-msg"></p>
+
+    <h3>Users</h3>
+    <div class="tbl-wrap">
+      <table class="users-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+        <tbody id="users-body"><tr><td colspan="4">Loading…</td></tr></tbody>
+      </table>
+    </div>
   </div>
   <script src="js/script.js"></script>
+  <script>
+    const msg = (t, ok) => { const el = document.getElementById('user-msg'); el.textContent = t; el.className = ok ? 'ok' : 'err'; };
+    const api = async (method, url, body) => {
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    };
+
+    async function loadUsers() {
+      const tbody = document.getElementById('users-body');
+      try {
+        const { users } = await api('GET', '/api/users');
+        tbody.innerHTML = '';
+        if (!users.length) { tbody.innerHTML = '<tr><td colspan="4">No users yet. Add one above.</td></tr>'; return; }
+        for (const u of users) {
+          const tr = document.createElement('tr');
+          for (const v of [u.name, u.email, u.role]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+          const td = document.createElement('td'); td.className = 'actions';
+          const reset = document.createElement('button'); reset.className = 'row-btn light'; reset.textContent = 'Reset password';
+          reset.onclick = () => resetPassword(u.email);
+          const del = document.createElement('button'); del.className = 'row-btn danger'; del.textContent = 'Delete';
+          del.onclick = () => deleteUser(u.email);
+          td.append(reset, del); tr.appendChild(td); tbody.appendChild(tr);
+        }
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="4" class="err"></td></tr>';
+        tbody.querySelector('td').textContent = e.message;
+      }
+    }
+
+    async function createUser(e) {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        await api('POST', '/api/users', { role: f.role.value, name: f.name.value, email: f.email.value, password: f.password.value });
+        msg('Account created for ' + f.email.value + '. Share the password with them.', true);
+        f.reset(); loadUsers();
+      } catch (err) { msg(err.message, false); }
+    }
+
+    async function resetPassword(email) {
+      const password = prompt('New password for ' + email + ' (min 8 characters):');
+      if (!password) return;
+      try { await api('PUT', '/api/users', { email, password }); msg('Password updated for ' + email + '.', true); }
+      catch (err) { msg(err.message, false); }
+    }
+
+    async function deleteUser(email) {
+      if (!confirm('Delete ' + email + '? They will lose access immediately.')) return;
+      try { await api('DELETE', '/api/users?email=' + encodeURIComponent(email)); msg('Deleted ' + email + '.', true); loadUsers(); }
+      catch (err) { msg(err.message, false); }
+    }
+
+    loadUsers();
+
+    // ---- Install as phone app (admin page only) ----
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('install-btn');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!isStandalone) installBtn.style.display = 'inline-block';
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    window.addEventListener('appinstalled', () => { installBtn.style.display = 'none'; deferredPrompt = null; });
+    async function installApp() {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      alert(ios
+        ? 'To install: tap the Share button in Safari, then "Add to Home Screen".'
+        : 'To install: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".');
+    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  </script>
 </body>
 </html>

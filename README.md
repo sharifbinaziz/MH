@@ -21,8 +21,15 @@ Modern coaching website for Mentors Hub – Come to Learn.
 2. Or use Wrangler: `npx wrangler pages deploy . --project-name=mentors-hub`
 3. For backend logic, extend with Cloudflare Workers (JS)
 
-## Demo Login
-Any email and password works for testing the dashboards.
+## Login & Accounts
+- **Admin**: password is a Cloudflare secret (`ADMIN_PASSWORD`).
+- **Students / Teachers**: created by the admin in Admin Dashboard → "Add a Student or Teacher". Passwords are stored hashed in Cloudflare KV.
+
+## Required Cloudflare setup
+In Workers & Pages → mentors-hub → Settings → Variables and Secrets, add (type **Secret**):
+- `ADMIN_PASSWORD` – admin password
+- `SESSION_SECRET` – long random string (e.g. 40+ random characters)
+- `ADMIN_EMAIL` – optional; restricts admin login to this email
 
 ## Images
 All images from the Mentors Hub campus are included in the `/images` folder.
