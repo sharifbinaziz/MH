@@ -9,7 +9,11 @@ import "./routes/classes.js";
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
-    if (!pathname.startsWith("/api/") && pathname !== "/api") return env.ASSETS.fetch(request);
+    if (!pathname.startsWith("/api/") && pathname !== "/api") {
+      const res = await env.ASSETS.fetch(request);
+      // login and dashboard paths belong to the React app
+      return res.status === 404 ? env.ASSETS.fetch(new URL("/app", request.url)) : res;
+    }
     try {
       return await dispatch(request, env, ctx);
     } catch (e) {

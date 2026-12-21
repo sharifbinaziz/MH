@@ -9,3 +9,5 @@ frontend/dist/
 .seed-admin.sql
 *.log
 .DS_Store
+
+dist/

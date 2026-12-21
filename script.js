@@ -1,0 +1,16 @@
+import { site, features, courses, gallery, branches, management, teachers, telHref, toBn } from "/content.js";
+const $ = (id) => document.getElementById(id);
+const fill = (id, list, fn) => ($(id).innerHTML = list.map(fn).join(""));
+$("title").textContent = site.heroTitleBn;
+$("intro").textContent = site.heroTextBn;
+$("aboutText").textContent = site.aboutTextBn;
+fill("facts", features, (f) => `<li>${f.title}</li>`);
+fill("course", courses, (c) => `<option>${c.title}</option>`);
+fill("campus", branches, (b) => `<option value="${b.phone}">${b.title}</option>`);
+const setCall = () => ($("call").href = telHref($("campus").value));
+$("campus").onchange = setCall; setCall();
+fill("courseList", courses, (c) => `<article class="card"><h3>${c.title}</h3><p>${c.features.join("\n")}</p><b>${c.price}</b></article>`);
+fill("shots", gallery, (g) => `<figure><img src="${g.src}" alt="${g.alt}" loading="lazy"><figcaption>${g.caption}</figcaption></figure>`);
+fill("people", [...management, ...teachers], (p) => `<article class="card">${p.photo ? `<img src="${p.photo}" alt="">` : ""}<h3>${p.name}</h3><p>${[p.role || p.subject, p.exp].filter(Boolean).join("\n")}</p></article>`);
+fill("campusList", branches, (b) => `<article class="card"><h3>${b.title}</h3><p>${b.address}</p><a href="${telHref(b.phone)}"><b>${toBn(b.phone)}</b></a></article>`);
+$("foot").textContent = "© " + site.copyright;

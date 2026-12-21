@@ -6,14 +6,14 @@
 
   // Builds frontend/dist automatically before every "wrangler deploy" and "wrangler dev"
   "build": {
-    "command": "npm run build",
-    "watch_dir": "frontend/src"
+    "command": "node tools/build.mjs",
+    "watch_dir": ["frontend/src", "index.html", "style.css", "script.js"]
   },
 
   "assets": {
-    "directory": "./frontend/dist",
+    "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "none",
     "run_worker_first": ["/api/*"]
   },
 
