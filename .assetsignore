@@ -1,0 +1,11 @@
+node_modules
+.git
+.wrangler
+wrangler.toml
+package.json
+bun.lock
+package-lock.json
+README.md
+php
+python
+tools
