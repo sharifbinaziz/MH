@@ -1,5 +1,8 @@
 name = "mentors-hub"
 compatibility_date = "2026-12-21"
 
-[assets]
-directory = "."
+# For Cloudflare Pages deployment
+# Deploy with: npx wrangler pages deploy . --project-name=mentors-hub
+
+[site]
+bucket = "."
