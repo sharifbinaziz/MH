@@ -1,0 +1,35 @@
+{
+  // MentorsHub on Cloudflare: one Worker serves the website (frontend/dist) and the API (/api/*)
+  "name": "mentorshub",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+
+  // Builds frontend/dist automatically before every "wrangler deploy" and "wrangler dev"
+  "build": {
+    "command": "node tools/build.mjs",
+    "watch_dir": ["frontend/src", "index.html", "about.html", "courses.html", "teachers.html", "gallery.html", "contact.html", "login.html", "style.css", "script.js"]
+  },
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mentorshub-db",
+      "database_id": "9b64221e-1e76-416f-b956-63d26a620aad",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Runs every day at 21:00 UTC (= 03:00 in Bangladesh): removes old attendance, expired sessions
+  "triggers": { "crons": ["0 21 * * *"] },
+
+  "vars": {
+    "ATTENDANCE_KEEP_DAYS": "35"
+  }
+}

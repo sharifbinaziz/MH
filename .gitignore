@@ -1,0 +1,13 @@
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+.seed-admin.sql
+*.log
+.DS_Store
+
+dist/
