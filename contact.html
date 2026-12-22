@@ -65,11 +65,11 @@
       <h2>Contact & Admission</h2>
       <p style="text-align:center; margin-bottom:2rem;">আবেদন পাঠান – Send your application or inquiry.</p>
       <div class="contact-form">
-        <form onsubmit="alert('Thank you! We will contact you soon.'); return false;">
-          <input type="text" placeholder="Your Name" required>
-          <input type="email" placeholder="Email" required>
-          <input type="tel" placeholder="Phone Number" required>
-          <select required>
+        <form id="contact-form" onsubmit="sendMessage(event)">
+          <input type="text" name="name" placeholder="Your Name" maxlength="100" required>
+          <input type="email" name="email" placeholder="Email" maxlength="150" required>
+          <input type="tel" name="phone" placeholder="Phone Number" maxlength="30" required>
+          <select name="subject" required>
             <option value="">Select Course Interest</option>
             <option>HSC English</option>
             <option>HSC Mathematics</option>
@@ -78,9 +78,29 @@
             <option>Crash Course</option>
             <option>Personal Mentorship</option>
           </select>
-          <textarea placeholder="Message" rows="5"></textarea>
+          <textarea name="message" placeholder="Message" rows="5" maxlength="2000"></textarea>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
           <button type="submit">Send Application</button>
+          <p id="form-status" role="status" style="margin-top:1rem; text-align:center; font-weight:600; min-height:1.4em;"></p>
         </form>
+        <script>
+          async function sendMessage(e) {
+            e.preventDefault();
+            var f = e.target, btn = f.querySelector('button[type=submit]'), st = document.getElementById('form-status');
+            btn.disabled = true; st.style.color = '#0d47a1'; st.textContent = 'Sending...';
+            try {
+              var res = await fetch('/api/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: f.name.value, email: f.email.value, phone: f.phone.value, subject: f.subject.value, message: f.message.value, website: f.website.value })
+              });
+              var data = await res.json().catch(function () { return {}; });
+              if (res.ok) { st.style.color = '#2e7d32'; st.textContent = 'Thank you! We have received your message and will contact you soon.'; f.reset(); }
+              else { st.style.color = '#c62828'; st.textContent = data.error || 'Could not send. Please try again.'; }
+            } catch (err) { st.style.color = '#c62828'; st.textContent = 'Network error. Please try again.'; }
+            btn.disabled = false;
+          }
+        </script>
       </div>
       <div style="text-align:center; margin-top:2rem;">
         <p><strong>Email:</strong> <a href="mailto:mentorshub12@gmail.com" style="color:inherit;">mentorshub12@gmail.com</a></p>

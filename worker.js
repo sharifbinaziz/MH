@@ -145,6 +145,74 @@ async function handleApi(request, env, url) {
     return json({ role: s.role, email: s.email, name: s.name });
   }
 
+  /* ---- website messages ---- */
+  if (path === '/api/messages') {
+    // Public: anyone can send a message from the contact form
+    if (method === 'POST') {
+      if (!env.USERS) return json({ error: 'Messaging is not set up yet. Please call us instead.' }, 500);
+      const b = await request.json().catch(() => ({}));
+      if (b.website) return json({ ok: true }); // honeypot: bots fill this hidden field
+      const clean = (v, n) => String(v || '').trim().slice(0, n);
+      const name = clean(b.name, 100);
+      const phone = clean(b.phone, 30);
+      const email = clean(b.email, 150).toLowerCase();
+      const subject = clean(b.subject, 100);
+      const message = clean(b.message, 2000);
+      if (!name) return json({ error: 'Please enter your name.' }, 400);
+      if (!phone && !email) return json({ error: 'Please enter a phone number or email.' }, 400);
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Please enter a valid email.' }, 400);
+      if (!message && !subject) return json({ error: 'Please write a message.' }, 400);
+
+      // Simple rate limit: 5 messages per IP per hour
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      const rlKey = 'rl:' + ip + ':' + Math.floor(Date.now() / 3600000);
+      const count = parseInt((await env.USERS.get(rlKey)) || '0', 10);
+      if (count >= 5) return json({ error: 'Too many messages. Please try again later.' }, 429);
+      await env.USERS.put(rlKey, String(count + 1), { expirationTtl: 7200 });
+
+      // Newest first when listed (keys sort alphabetically)
+      const id = String(9999999999999 - Date.now()).padStart(13, '0') + '-' + Math.random().toString(36).slice(2, 8);
+      await env.USERS.put('msg:' + id, JSON.stringify({ id, name, phone, email, subject, message, created: new Date().toISOString(), read: false }));
+      return json({ ok: true });
+    }
+
+    // Everything else: admin only
+    const s = await readSession(request, env);
+    if (!s || s.role !== 'admin') return json({ error: 'Forbidden' }, 403);
+    if (!env.USERS) return json({ error: 'Storage (KV binding USERS) is not set up yet.' }, 500);
+    const validId = (id) => /^[0-9]{13}-[a-z0-9]{1,8}$/.test(id);
+
+    if (method === 'GET') {
+      const list = await env.USERS.list({ prefix: 'msg:', limit: 200 });
+      const messages = (await Promise.all(list.keys.map(async (k) => {
+        const raw = await env.USERS.get(k.name);
+        return raw ? JSON.parse(raw) : null;
+      }))).filter(Boolean);
+      return json({ messages, unread: messages.filter((m) => !m.read).length });
+    }
+
+    if (method === 'PUT') {
+      const b = await request.json().catch(() => ({}));
+      const ids = b.all ? (await env.USERS.list({ prefix: 'msg:', limit: 200 })).keys.map((k) => k.name.slice(4)) : [String(b.id || '')];
+      for (const id of ids) {
+        if (!validId(id)) continue;
+        const raw = await env.USERS.get('msg:' + id);
+        if (!raw) continue;
+        const m = JSON.parse(raw);
+        m.read = !!b.read;
+        await env.USERS.put('msg:' + id, JSON.stringify(m));
+      }
+      return json({ ok: true });
+    }
+
+    if (method === 'DELETE') {
+      const id = String(url.searchParams.get('id') || '');
+      if (!validId(id)) return json({ error: 'Invalid message.' }, 400);
+      await env.USERS.delete('msg:' + id);
+      return json({ ok: true });
+    }
+  }
+
   /* ---- admin-only user management ---- */
   if (path === '/api/users') {
     const s = await readSession(request, env);

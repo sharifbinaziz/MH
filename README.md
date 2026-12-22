@@ -33,3 +33,6 @@ In Workers & Pages → mentors-hub → Settings → Variables and Secrets, add (
 
 ## Images
 All images from the Mentors Hub campus are included in the `/images` folder.
+
+## Website messages
+The Contact page form sends messages to the Admin Dashboard > Messages (stored in the USERS KV namespace).
