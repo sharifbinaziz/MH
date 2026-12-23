@@ -36,3 +36,6 @@ All images from the Mentors Hub campus are included in the `/images` folder.
 
 ## Website messages
 The Contact page form sends messages to the Admin Dashboard > Messages (stored in the USERS KV namespace).
+
+## Push notifications
+Secrets needed: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (e.g. mailto:you@example.com). Then open Admin > Notifications on each device and turn it on.

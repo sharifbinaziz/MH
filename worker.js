@@ -87,8 +87,67 @@ async function readSession(request, env) {
 const sessionCookie = (value, maxAge) =>
   `${COOKIE}=${value}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}`;
 
+/* ---------- web push (VAPID, no payload) ---------- */
+// Push services only get a "wake up" signal; the service worker then fetches the
+// message summary from /api/push/latest using the admin's own login cookie.
+const PUSH_HOSTS = ['googleapis.com', 'mozilla.com', 'push.apple.com', 'windows.com'];
+const pushHostOk = (endpoint) => {
+  try {
+    const u = new URL(endpoint);
+    return u.protocol === 'https:' && PUSH_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h));
+  } catch { return false; }
+};
+const pushConfigured = (env) => !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
+
+async function vapidAuth(env, endpoint) {
+  const header = toB64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = toB64u(enc.encode(JSON.stringify({
+    aud: new URL(endpoint).origin,
+    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: env.VAPID_SUBJECT || 'mailto:mentorshub12@gmail.com',
+  })));
+  const pub = fromB64u(env.VAPID_PUBLIC_KEY); // 65-byte uncompressed P-256 point
+  const jwk = { kty: 'EC', crv: 'P-256', x: toB64u(pub.slice(1, 33)), y: toB64u(pub.slice(33, 65)), d: env.VAPID_PRIVATE_KEY, ext: true };
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(header + '.' + claims));
+  return `vapid t=${header}.${claims}.${toB64u(sig)}, k=${env.VAPID_PUBLIC_KEY}`;
+}
+
+async function sendPush(env, sub) {
+  const res = await fetch(sub.endpoint, {
+    method: 'POST',
+    headers: { Authorization: await vapidAuth(env, sub.endpoint), TTL: '86400', Urgency: 'high' },
+  });
+  return res.status;
+}
+
+async function pushKeyFor(endpoint) {
+  const d = await crypto.subtle.digest('SHA-256', enc.encode(endpoint));
+  return 'push:' + [...new Uint8Array(d)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function notifyAdmins(env) {
+  if (!env.USERS || !pushConfigured(env)) return { sent: 0, failed: 0 };
+  let sent = 0, failed = 0, cursor;
+  do {
+    const list = await env.USERS.list({ prefix: 'push:', cursor });
+    for (const k of list.keys) {
+      const raw = await env.USERS.get(k.name);
+      if (!raw) continue;
+      try {
+        const status = await sendPush(env, JSON.parse(raw));
+        if (status === 404 || status === 410) await env.USERS.delete(k.name); // device unsubscribed
+        else if (status >= 200 && status < 300) sent++;
+        else failed++;
+      } catch { failed++; }
+    }
+    cursor = list.list_complete ? undefined : list.cursor;
+  } while (cursor);
+  return { sent, failed };
+}
+
 /* ---------- API ---------- */
-async function handleApi(request, env, url) {
+async function handleApi(request, env, url, ctx) {
   const path = url.pathname;
   const method = request.method;
 
@@ -145,6 +204,51 @@ async function handleApi(request, env, url) {
     return json({ role: s.role, email: s.email, name: s.name });
   }
 
+  /* ---- push notifications (admin only) ---- */
+  if (path.startsWith('/api/push/')) {
+    const s = await readSession(request, env);
+    if (!s || s.role !== 'admin') return json({ error: 'Forbidden' }, 403);
+    if (!env.USERS) return json({ error: 'Storage (KV binding USERS) is not set up yet.' }, 500);
+
+    if (path === '/api/push/key' && method === 'GET') {
+      if (!pushConfigured(env)) return json({ error: 'Push is not configured yet (missing VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY secrets).' }, 500);
+      return json({ key: env.VAPID_PUBLIC_KEY });
+    }
+
+    if (path === '/api/push/subscribe' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const sub = b.subscription || {};
+      const endpoint = String(sub.endpoint || '');
+      if (endpoint.length > 1000 || !pushHostOk(endpoint)) return json({ error: 'This browser\'s push service is not supported.' }, 400);
+      await env.USERS.put(await pushKeyFor(endpoint), JSON.stringify({ endpoint, created: new Date().toISOString() }));
+      return json({ ok: true });
+    }
+
+    if (path === '/api/push/unsubscribe' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const endpoint = String(b.endpoint || '');
+      if (endpoint) await env.USERS.delete(await pushKeyFor(endpoint));
+      return json({ ok: true });
+    }
+
+    if (path === '/api/push/test' && method === 'POST') {
+      if (!pushConfigured(env)) return json({ error: 'Push is not configured yet.' }, 500);
+      const r = await notifyAdmins(env);
+      if (!r.sent) return json({ error: r.failed ? 'The push service rejected the notification.' : 'No device is subscribed yet.' }, 400);
+      return json({ ok: true, sent: r.sent });
+    }
+
+    // Used by the service worker to build the notification text
+    if (path === '/api/push/latest' && method === 'GET') {
+      const list = await env.USERS.list({ prefix: 'msg:', limit: 1 });
+      if (!list.keys.length) return json({ latest: null });
+      const m = JSON.parse((await env.USERS.get(list.keys[0].name)) || 'null');
+      if (!m) return json({ latest: null });
+      return json({ latest: { name: m.name, subject: m.subject, snippet: String(m.message || '').slice(0, 120) } });
+    }
+    return json({ error: 'Not found' }, 404);
+  }
+
   /* ---- website messages ---- */
   if (path === '/api/messages') {
     // Public: anyone can send a message from the contact form
@@ -173,6 +277,7 @@ async function handleApi(request, env, url) {
       // Newest first when listed (keys sort alphabetically)
       const id = String(9999999999999 - Date.now()).padStart(13, '0') + '-' + Math.random().toString(36).slice(2, 8);
       await env.USERS.put('msg:' + id, JSON.stringify({ id, name, phone, email, subject, message, created: new Date().toISOString(), read: false }));
+      if (ctx && pushConfigured(env)) ctx.waitUntil(notifyAdmins(env).catch(() => {}));
       return json({ ok: true });
     }
 
@@ -276,12 +381,12 @@ async function handleApi(request, env, url) {
 
 /* ---------- entry ---------- */
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith('/api/')) {
       try {
-        return await handleApi(request, env, url);
+        return await handleApi(request, env, url, ctx);
       } catch (e) {
         return json({ error: 'Server error' }, 500);
       }
