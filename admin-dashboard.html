@@ -212,6 +212,7 @@
         <a data-view="dashboard"><span class="ico" data-i="grid"></span>Dashboard</a>
         <a data-view="messages"><span class="ico" data-i="chat"></span>Messages<em class="badge" id="navBadge" hidden>0</em></a>
         <a data-view="users"><span class="ico" data-i="users"></span>Students &amp; Teachers</a>
+        <a data-view="academics"><span class="ico" data-i="calendar"></span>Attendance &amp; Results</a>
         <a data-view="notifications"><span class="ico" data-i="bellring"></span>Notifications</a>
       </nav>
       <div class="side-label">WEBSITE</div>
@@ -311,6 +312,33 @@
         </div>
       </section>
 
+      <section id="view-academics" hidden>
+        <div class="stack">
+          <div class="card">
+            <h3>Attendance</h3>
+            <p class="hint">Pick a date, untick anyone who was absent, then save.</p>
+            <div class="form-grid"><input type="date" id="att-date" aria-label="Class date"><button class="btn" id="att-save" type="button">Save attendance</button></div>
+            <p id="att-msg" role="status"></p>
+            <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Present</th></tr></thead><tbody id="att-body"></tbody></table></div>
+          </div>
+          <div class="card">
+            <h3>Add a result</h3>
+            <p class="hint">The student sees it on their dashboard.</p>
+            <form class="form-grid" id="res-form">
+              <select name="email" id="res-student" aria-label="Student" required></select>
+              <input name="exam" placeholder="Exam name" required>
+              <input name="subject" placeholder="Subject" required>
+              <input name="marks" type="number" step="any" min="0" placeholder="Marks" required>
+              <input name="full" type="number" step="any" min="1" placeholder="Full marks" required>
+              <input name="date" type="date" aria-label="Exam date" required>
+              <button class="btn" type="submit">Add result</button>
+            </form>
+            <p id="res-msg" role="status"></p>
+            <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Exam</th><th>Subject</th><th>Marks</th><th></th></tr></thead><tbody id="res-body"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
       <!-- Users -->
       <section id="view-users" hidden>
         <div class="stack">
@@ -383,7 +411,7 @@
 
     /* ---------- state ---------- */
     let messages = [], users = [], filter = 'all', selected = null, view = 'dashboard', lastUnread = null;
-    const TITLES = { dashboard: 'Dashboard', messages: 'Live Messages', users: 'Students & Teachers', notifications: 'Notifications' };
+    const TITLES = { dashboard: 'Dashboard', messages: 'Live Messages', users: 'Students & Teachers', academics: 'Attendance & Results', notifications: 'Notifications' };
 
     /* ---------- navigation ---------- */
     function go(v) {
@@ -395,6 +423,7 @@
       document.body.classList.remove('menu-open');
       if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
       if (v === 'messages') renderMessages();
+      if (v === 'academics') loadAcademics();
       if (v === 'notifications') refreshPush();
     }
     document.querySelectorAll('.nav a[data-view]').forEach((a) => a.addEventListener('click', () => go(a.dataset.view)));
@@ -561,6 +590,70 @@
       if (!confirm('Delete ' + email + '? They will lose access immediately.')) return;
       try { await api('DELETE', '/api/users?email=' + encodeURIComponent(email)); umsg('Deleted ' + email + '.', true); loadUsers(); } catch (err) { umsg(err.message, false); }
     }
+
+    /* ---------- attendance and results ---------- */
+    const today = () => new Date().toLocaleDateString('en-CA');
+    const note = (id, text, ok) => { const p = $(id); p.textContent = text; p.className = ok ? 'ok' : 'err'; };
+    const students = () => users.filter((u) => u.role === 'student');
+    async function loadAcademics() {
+      if (!$('#att-date').value) $('#att-date').value = today();
+      if (!$('#res-form').date.value) $('#res-form').date.value = today();
+      await loadUsers();
+      const sel = $('#res-student'), keep = sel.value;
+      sel.innerHTML = ''; sel.add(new Option('Choose student', ''));
+      students().forEach((u) => sel.add(new Option(u.name + ' (' + u.email + ')', u.email)));
+      sel.value = keep;
+      loadAttendance(); loadResults();
+    }
+    async function loadAttendance() {
+      const date = $('#att-date').value, body = $('#att-body');
+      body.innerHTML = ''; $('#att-save').disabled = true; note('#att-msg', '', true);
+      try {
+        const { marks } = await api('GET', '/api/attendance?date=' + date);
+        if (date !== $('#att-date').value) return;
+        const saved = new Map(marks.map((m) => [m.student_email, m.present]));
+        body.innerHTML = '';
+        students().forEach((u) => {
+          const tr = el('tr'), td = el('td'), box = el('input');
+          box.type = 'checkbox'; box.value = u.email; box.checked = saved.get(u.email) !== 0;
+          box.setAttribute('aria-label', u.name + ' present'); box.style.cssText = 'width:22px;height:22px';
+          td.appendChild(box); tr.append(el('td', '', u.name), td); body.appendChild(tr);
+        });
+        $('#att-save').disabled = !students().length;
+        note('#att-msg', !students().length ? 'Add students first.' : saved.size ? 'Saved attendance loaded.' : 'Not saved yet for this date.', true);
+      } catch (e) { note('#att-msg', e.message, false); }
+    }
+    $('#att-date').onchange = loadAttendance;
+    $('#att-save').onclick = async () => {
+      const marks = [...document.querySelectorAll('#att-body input')].map((b) => ({ email: b.value, present: b.checked }));
+      try { await api('POST', '/api/attendance', { date: $('#att-date').value, marks }); note('#att-msg', 'Attendance saved.', true); }
+      catch (e) { note('#att-msg', e.message, false); }
+    };
+    async function loadResults() {
+      const body = $('#res-body');
+      try {
+        const { results } = await api('GET', '/api/results');
+        body.innerHTML = '';
+        results.forEach((r) => {
+          const tr = el('tr'), td = el('td'), del = el('button', 'btn danger small', 'Delete');
+          del.onclick = async () => {
+            if (!confirm('Delete this result?')) return;
+            try { await api('DELETE', '/api/results?id=' + r.id); loadResults(); } catch (e) { note('#res-msg', e.message, false); }
+          };
+          const u = users.find((x) => x.email === r.student_email);
+          td.appendChild(del);
+          tr.append(el('td', '', u ? u.name : r.student_email), el('td', '', r.exam_name), el('td', '', r.subject), el('td', '', r.marks + ' / ' + r.full_marks), td);
+          body.appendChild(tr);
+        });
+      } catch (e) { note('#res-msg', e.message, false); }
+    }
+    $('#res-form').onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      try {
+        await api('POST', '/api/results', Object.fromEntries(new FormData(f)));
+        note('#res-msg', 'Result added.', true); f.marks.value = ''; f.elements.email.value = ''; loadResults();
+      } catch (err) { note('#res-msg', err.message, false); }
+    };
 
     /* ---------- install as phone app ---------- */
     let deferredPrompt = null;

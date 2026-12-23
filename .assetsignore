@@ -6,3 +6,4 @@ php
 python
 node_modules
 .git
+schema.sql

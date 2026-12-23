@@ -87,6 +87,11 @@
     'Teacher Dashboard': 'শিক্ষক ড্যাশবোর্ড', 'Welcome, Mentor! Manage classes, students, and materials.': 'স্বাগতম, মেন্টর! ক্লাস, শিক্ষার্থী ও উপকরণ পরিচালনা করুন।',
     'My Classes': 'আমার ক্লাস', 'Student List': 'শিক্ষার্থী তালিকা', 'Upload Materials': 'উপকরণ আপলোড', 'Attendance': 'হাজিরা', 'Schedule': 'রুটিন',
 
+    'Loading...': 'লোড হচ্ছে...', 'My Attendance': 'আমার হাজিরা', 'My Results': 'আমার ফলাফল', 'Present:': 'উপস্থিত:', 'Present': 'উপস্থিত', 'Absent': 'অনুপস্থিত',
+    'Date': 'তারিখ', 'Status': 'অবস্থা', 'Exam': 'পরীক্ষা', 'Subject': 'বিষয়', 'Marks': 'নম্বর',
+    'No attendance yet.': 'এখনো কোনো হাজিরা নেই।', 'No results yet.': 'এখনো কোনো ফলাফল নেই।',
+    'Could not load your records. Please try again.': 'তথ্য আনা যায়নি। আবার চেষ্টা করুন।',
+
     // Browser tab titles
     'Mentors Hub | HSC & SSC Coaching Center – Come to Learn': 'মেন্টরস হাব | এইচএসসি ও এসএসসি কোচিং সেন্টার',
     'Courses & Fees | HSC, SSC & Single Subject – Mentors Hub': 'কোর্স ও ফি – মেন্টরস হাব',

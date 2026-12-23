@@ -318,6 +318,55 @@ async function handleApi(request, env, url, ctx) {
     }
   }
 
+  /* ---- attendance and results (D1) ---- */
+  if (['/api/attendance', '/api/results', '/api/my'].includes(path)) {
+    const s = await readSession(request, env);
+    const need = path === '/api/my' ? 'student' : 'admin';
+    if (!s || s.role !== need) return json({ error: 'Forbidden' }, 403);
+    if (!env.DB) return json({ error: 'Database (D1 binding DB) is not set up yet.' }, 500);
+    const q = (sql, ...args) => env.DB.prepare(sql).bind(...args);
+    const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+
+    if (path === '/api/my' && method === 'GET') {
+      const a = await q('SELECT class_date, present FROM attendance WHERE student_email = ? ORDER BY class_date DESC', s.email).all();
+      const r = await q('SELECT exam_name, subject, marks, full_marks, exam_date FROM results WHERE student_email = ? ORDER BY exam_date DESC, id DESC', s.email).all();
+      return json({ name: s.name, attendance: a.results, results: r.results });
+    }
+    if (path === '/api/attendance' && method === 'GET') {
+      const r = await q('SELECT student_email, present FROM attendance WHERE class_date = ?', url.searchParams.get('date') || '').all();
+      return json({ marks: r.results });
+    }
+    if (path === '/api/attendance' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const date = String(b.date || '');
+      const marks = Array.isArray(b.marks) ? b.marks.slice(0, 500) : [];
+      if (!isDate(date) || !marks.length) return json({ error: 'Choose a date and mark at least one student.' }, 400);
+      await env.DB.batch(marks.map((m) => q(
+        'INSERT INTO attendance (student_email, class_date, present) VALUES (?, ?, ?) ON CONFLICT (student_email, class_date) DO UPDATE SET present = excluded.present',
+        String(m.email || '').toLowerCase(), date, m.present ? 1 : 0)));
+      return json({ ok: true });
+    }
+    if (path === '/api/results' && method === 'GET') {
+      const r = await q('SELECT * FROM results ORDER BY id DESC LIMIT 100').all();
+      return json({ results: r.results });
+    }
+    if (path === '/api/results' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const email = String(b.email || '').toLowerCase();
+      const exam = String(b.exam || '').trim().slice(0, 100);
+      const subject = String(b.subject || '').trim().slice(0, 100);
+      const marks = Number(b.marks), full = Number(b.full), date = String(b.date || '');
+      if (!email || !exam || !subject || !isDate(date)) return json({ error: 'Fill in every field.' }, 400);
+      if (String(b.marks).trim() === '' || !(full > 0) || !(marks >= 0 && marks <= full)) return json({ error: 'Marks must be between 0 and full marks.' }, 400);
+      await q('INSERT INTO results (student_email, exam_name, subject, marks, full_marks, exam_date) VALUES (?, ?, ?, ?, ?, ?)', email, exam, subject, marks, full, date).run();
+      return json({ ok: true });
+    }
+    if (path === '/api/results' && method === 'DELETE') {
+      await q('DELETE FROM results WHERE id = ?', Number(url.searchParams.get('id'))).run();
+      return json({ ok: true });
+    }
+  }
+
   /* ---- admin-only user management ---- */
   if (path === '/api/users') {
     const s = await readSession(request, env);
@@ -371,6 +420,12 @@ async function handleApi(request, env, url, ctx) {
     if (method === 'DELETE') {
       const email = String(url.searchParams.get('email') || '').trim().toLowerCase();
       if (!email) return json({ error: 'Email required.' }, 400);
+      // Remove their records too, so a reused email does not inherit them
+      if (env.DB) {
+        try {
+          await env.DB.batch(['attendance', 'results', 'fees'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE student_email = ?`).bind(email)));
+        } catch (e) { /* tables not created yet */ }
+      }
       await env.USERS.delete('user:' + email);
       return json({ ok: true });
     }

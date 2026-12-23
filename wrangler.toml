@@ -17,3 +17,10 @@ binding = "USERS"
 #   ADMIN_PASSWORD  – the admin password
 #   SESSION_SECRET  – long random string used to sign login cookies
 #   ADMIN_EMAIL     – (optional) admin email; if unset, any email + the right password works
+
+# D1 SQL database (attendance, exam results, fees). Tables are in schema.sql.
+# database_name must be the name shown in the Cloudflare D1 page.
+[[d1_databases]]
+binding = "DB"
+database_name = "mentors-hub-db"
+database_id = "0580352b-ef1f-42ad-b87c-6d60fac41b17"
