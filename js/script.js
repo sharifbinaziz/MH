@@ -30,10 +30,10 @@ async function handleLogin(event, role) {
     if (res.ok) {
       window.location.href = data.redirect;
     } else {
-      alert(data.error || 'Login failed.');
+      alert((window.mhT || String)(data.error || 'Login failed.'));
     }
   } catch (e) {
-    alert('Network error. Please try again.');
+    alert((window.mhT || String)('Network error. Please try again.'));
   } finally {
     btn.disabled = false;
   }
@@ -90,7 +90,11 @@ async function logout() {
   btn.onclick = async function () {
     if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    alert(ios
+    var bn = document.documentElement.lang === 'bn';
+    alert(bn
+      ? (ios ? 'ইনস্টল করতে: Safari-র Share বাটনে চাপুন, তারপর "Add to Home Screen"।'
+             : 'ইনস্টল করতে: ব্রাউজারের মেনু (তিন ডট) খুলে "Install app" বা "Add to Home screen" চাপুন।')
+      : ios
       ? 'To install: tap the Share button in Safari, then "Add to Home Screen".'
       : 'To install: open your browser menu (three-dot menu) and tap "Install app" or "Add to Home screen".');
   };
