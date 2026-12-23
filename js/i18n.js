@@ -77,6 +77,8 @@
     'Too many messages. Please try again later.': 'অনেক বেশি বার্তা পাঠানো হয়েছে। পরে আবার চেষ্টা করুন।',
     'Messaging is not set up yet. Please call us instead.': 'বার্তা পাঠানো এখনো চালু হয়নি। অনুগ্রহ করে কল করুন।',
 
+    'Send your application or inquiry.': 'আপনার আবেদন বা প্রশ্ন পাঠান।', 'Talk to us': 'আমাদের সাথে কথা বলুন', 'Call': 'কল করুন', 'WhatsApp': 'হোয়াটসঅ্যাপ', 'Send us a chat message': 'আমাদের চ্যাটে বার্তা দিন', 'Course': 'কোর্স',
+
     // Login and dashboards
     'Student': 'শিক্ষার্থী', 'Teacher': 'শিক্ষক', 'Admin': 'অ্যাডমিন', 'Student Email': 'শিক্ষার্থীর ইমেইল', 'Teacher Email': 'শিক্ষকের ইমেইল',
     'Admin Email': 'অ্যাডমিন ইমেইল', 'Password': 'পাসওয়ার্ড', 'Login as Student': 'শিক্ষার্থী হিসেবে লগইন',

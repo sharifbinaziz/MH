@@ -25,31 +25,20 @@
   <link rel="stylesheet" href="css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    .contact-form {
-      max-width: 600px;
-      margin: 0 auto;
-      background: white;
-      padding: 2rem;
-      border-radius: 10px;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    }
-    .contact-form input, .contact-form textarea, .contact-form select {
-      width: 100%;
-      padding: 12px;
-      margin: 10px 0;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      font-family: inherit;
-    }
-    .contact-form button {
-      background: #0d47a1;
-      color: white;
-      padding: 12px 30px;
-      border: none;
-      border-radius: 25px;
-      cursor: pointer;
-      font-weight: 600;
-    }
+    .contact-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: 2rem; align-items: start; }
+    .reach { background: #0d47a1; color: #fff; border-radius: 22px; padding: 2rem 1.6rem; }
+    .reach h3 { font-size: 1.35rem; margin-bottom: .4rem; }
+    .reach a { display: block; margin-top: 12px; padding: 14px 18px; border-radius: 14px; background: rgba(255,255,255,.12); color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+    .reach a:hover { background: rgba(255,255,255,.22); }
+    .reach a b { display: block; color: #ffca28; }
+    .contact-form { background: #fff; padding: 2rem; border-radius: 22px; box-shadow: 0 8px 25px rgba(0,0,0,.08); }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .contact-form label { display: block; font-weight: 600; font-size: .92rem; }
+    .contact-form .wide { grid-column: 1 / -1; }
+    .contact-form input, .contact-form select, .contact-form textarea { width: 100%; margin-top: 4px; padding: 12px 14px; border: 1.5px solid #d7deea; border-radius: 10px; font: inherit; font-weight: 400; background: #fff; }
+    .contact-form :focus-visible { outline: 2px solid #0d47a1; outline-offset: 1px; }
+    .contact-form button { background: #0d47a1; color: #fff; padding: 14px 30px; border: 0; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 700; }
+    @media (max-width: 800px) { .contact-grid, .fields { grid-template-columns: 1fr; } .contact-form { padding: 1.4rem; } }
   </style>
 </head>
 <body>
@@ -75,12 +64,25 @@
   <section>
     <div class="container">
       <h2>Contact & Admission</h2>
-      <p style="text-align:center; margin-bottom:2rem;">আবেদন পাঠান – Send your application or inquiry.</p>
+      <p style="text-align:center; margin-bottom:2rem;">Send your application or inquiry.</p>
+      <div class="contact-grid">
+      <div class="reach">
+        <h3>Talk to us</h3>
+        <p>Visit our campus for a free counseling session.</p>
+        <a href="tel:+8801859295988"><b>Call</b>01859-295988</a>
+        <a href="https://wa.me/8801859295988" target="_blank" rel="noopener"><b>WhatsApp</b>Send us a chat message</a>
+        <a href="mailto:mentorshub12@gmail.com"><b>Email</b>mentorshub12@gmail.com</a>
+      </div>
       <div class="contact-form">
         <form id="contact-form" onsubmit="sendMessage(event)">
-          <input type="text" name="name" placeholder="Your Name" maxlength="100" required>
-          <input type="email" name="email" placeholder="Email" maxlength="150" required>
-          <input type="tel" name="phone" placeholder="Phone Number" maxlength="30" required>
+          <div class="fields">
+          <label>Your Name
+          <input type="text" name="name" maxlength="100" required></label>
+          <label>Email
+          <input type="email" name="email" maxlength="150" required></label>
+          <label>Phone Number
+          <input type="tel" name="phone" maxlength="30" required></label>
+          <label>Course
           <select name="subject" required>
             <option value="">Select Course Interest</option>
             <optgroup label="HSC">
@@ -103,10 +105,12 @@
               <option>1 Subject</option>
               <option>2 Subjects</option>
             </optgroup>
-          </select>
-          <textarea name="message" placeholder="Message" rows="5" maxlength="2000"></textarea>
+          </select></label>
+          <label class="wide">Message
+          <textarea name="message" rows="5" maxlength="2000"></textarea></label>
+          </div>
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
-          <button type="submit">Send Application</button>
+          <button type="submit" style="margin-top:1.2rem;">Send Application</button>
           <p id="form-status" role="status" style="margin-top:1rem; text-align:center; font-weight:600; min-height:1.4em;"></p>
         </form>
         <script>
@@ -128,10 +132,6 @@
           }
         </script>
       </div>
-      <div style="text-align:center; margin-top:2rem;">
-        <p><strong>Email:</strong> <a href="mailto:mentorshub12@gmail.com" style="color:inherit;">mentorshub12@gmail.com</a></p>
-        <p><strong>Phone:</strong> <a href="tel:+8801859295988" style="color:inherit;">01859-295988</a></p>
-        <p>Visit our campus for a free counseling session.</p>
       </div>
     </div>
   </section>
