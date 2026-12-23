@@ -39,6 +39,18 @@
     .contact-form :focus-visible { outline: 2px solid #0d47a1; outline-offset: 1px; }
     .contact-form button { background: #0d47a1; color: #fff; padding: 14px 30px; border: 0; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 700; }
     @media (max-width: 800px) { .contact-grid, .fields { grid-template-columns: 1fr; } .contact-form { padding: 1.4rem; } }
+    /* Dropdown list in the site theme. Browsers without support keep their own list. */
+    @supports (appearance: base-select) {
+      .contact-form select, .contact-form ::picker(select) { appearance: base-select; }
+      .contact-form select { display: flex; align-items: center; justify-content: space-between; min-height: 0; color: inherit; cursor: pointer; }
+      .contact-form select::picker-icon { color: #0d47a1; }
+      .contact-form ::picker(select) { border: 1px solid #d7deea; border-top: 4px solid #ffca28; border-radius: 14px; padding: 6px; background: #fff; box-shadow: 0 18px 40px rgba(13,71,161,.25); max-height: min(360px, 60vh); overflow-y: auto; }
+      .contact-form optgroup legend { padding: 8px 12px; margin: 6px 0 2px; border-radius: 8px; background: #e8f0fe; color: #0d47a1; font-weight: 700; }
+      .contact-form option { padding: 9px 14px; border-radius: 8px; font-weight: 500; color: #2c3e50; cursor: pointer; }
+      .contact-form option:hover, .contact-form option:focus-visible { background: #fff4cc; color: #0d47a1; outline: none; }
+      .contact-form option:checked { background: #0d47a1; color: #fff; }
+      .contact-form option::checkmark { color: #ffca28; }
+    }
   </style>
 </head>
 <body>
@@ -72,6 +84,7 @@
         <a href="tel:+8801859295988"><b>Call</b>01859-295988</a>
         <a href="https://wa.me/8801859295988" target="_blank" rel="noopener"><b>WhatsApp</b>Send us a chat message</a>
         <a href="mailto:mentorshub12@gmail.com"><b>Email</b>mentorshub12@gmail.com</a>
+        <a href="https://maps.app.goo.gl/5KGxzhfjoubkYxf88" target="_blank" rel="noopener"><b>Address</b><span>Mentors Hub, Chattogram</span><br><span>Get directions on Google Maps</span></a>
       </div>
       <div class="contact-form">
         <form id="contact-form" onsubmit="sendMessage(event)">
@@ -85,13 +98,13 @@
           <label>Course
           <select name="subject" required>
             <option value="">Select Course Interest</option>
-            <optgroup label="HSC">
+            <optgroup label="HSC"><legend>HSC</legend>
               <option>HSC - EBI</option>
               <option>HSC - Business Studies</option>
               <option>HSC - Arts</option>
               <option>HSC Exam Batch</option>
             </optgroup>
-            <optgroup label="SSC Special (2027 / 2028)">
+            <optgroup label="SSC Special (2027 / 2028)"><legend>SSC Special (2027 / 2028)</legend>
               <option>SSC Class 9-10 - Science</option>
               <option>SSC Class 9-10 - Business Studies</option>
               <option>SSC Class 9-10 - Arts</option>
@@ -101,7 +114,7 @@
               <option>Class 4</option>
               <option>SSC Exam Batch</option>
             </optgroup>
-            <optgroup label="Single Subject">
+            <optgroup label="Single Subject"><legend>Single Subject</legend>
               <option>1 Subject</option>
               <option>2 Subjects</option>
             </optgroup>
@@ -133,6 +146,7 @@
         </script>
       </div>
       </div>
+      <iframe title="Mentors Hub on Google Maps" src="https://maps.google.com/maps?q=22.4090584,91.8174313&amp;z=17&amp;output=embed" loading="lazy" style="display:block;width:100%;height:360px;border:0;border-radius:22px;margin-top:2rem;"></iframe>
     </div>
   </section>
 

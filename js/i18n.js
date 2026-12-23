@@ -79,6 +79,8 @@
 
     'Send your application or inquiry.': 'আপনার আবেদন বা প্রশ্ন পাঠান।', 'Talk to us': 'আমাদের সাথে কথা বলুন', 'Call': 'কল করুন', 'WhatsApp': 'হোয়াটসঅ্যাপ', 'Send us a chat message': 'আমাদের চ্যাটে বার্তা দিন', 'Course': 'কোর্স',
 
+    'Address': 'ঠিকানা', 'Mentors Hub, Chattogram': 'মেন্টরস হাব, চট্টগ্রাম', 'Get directions on Google Maps': 'গুগল ম্যাপে পথ দেখুন', 'Find us on Google Maps': 'গুগল ম্যাপে আমাদের খুঁজুন',
+
     // Login and dashboards
     'Student': 'শিক্ষার্থী', 'Teacher': 'শিক্ষক', 'Admin': 'অ্যাডমিন', 'Student Email': 'শিক্ষার্থীর ইমেইল', 'Teacher Email': 'শিক্ষকের ইমেইল',
     'Admin Email': 'অ্যাডমিন ইমেইল', 'Password': 'পাসওয়ার্ড', 'Login as Student': 'শিক্ষার্থী হিসেবে লগইন',
