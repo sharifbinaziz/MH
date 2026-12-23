@@ -381,7 +381,7 @@ async function handleApi(request, env, url, ctx) {
   }
 
   /* ---- attendance and results (D1) ---- */
-  if (['/api/attendance', '/api/results', '/api/my'].includes(path)) {
+  if (['/api/attendance', '/api/results', '/api/results/sheet', '/api/my'].includes(path)) {
     const s = await readSession(request, env);
     const need = path === '/api/my' ? 'student' : 'admin';
     if (!s || s.role !== need) return json({ error: 'Forbidden' }, 403);
@@ -404,13 +404,33 @@ async function handleApi(request, env, url, ctx) {
       const date = String(b.date || '');
       const marks = Array.isArray(b.marks) ? b.marks.slice(0, 500) : [];
       if (!isDate(date) || !marks.length) return json({ error: 'Choose a date and mark at least one student.' }, 400);
-      await env.DB.batch(marks.map((m) => q(
-        'INSERT INTO attendance (student_email, class_date, present) VALUES (?, ?, ?) ON CONFLICT (student_email, class_date) DO UPDATE SET present = excluded.present',
-        String(m.email || '').toLowerCase(), date, m.present ? 1 : 0)));
+      const rows = JSON.stringify(marks.map((m) => ({ e: String(m.email || '').toLowerCase(), p: m.present ? 1 : 0 })));
+      await q(`INSERT INTO attendance (student_email, class_date, present)
+        SELECT json_extract(value, '$.e'), ?, json_extract(value, '$.p') FROM json_each(?) WHERE true
+        ON CONFLICT (student_email, class_date) DO UPDATE SET present = excluded.present`, date, rows).run();
       return json({ ok: true });
     }
+    if (path === '/api/results/sheet' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const exam = String(b.exam || '').trim().slice(0, 100), full = Number(b.full), date = String(b.date || '');
+      const list = Array.isArray(b.rows) ? b.rows.slice(0, 5000) : [];
+      if (!exam || !isDate(date) || !(full > 0) || !list.length) return json({ error: 'Fill in the exam, full marks, date and at least one mark.' }, 400);
+      const clean = list.map((r) => ({ e: String(r.email || '').toLowerCase(), s: String(r.subject || '').trim().slice(0, 100), m: Number(r.marks) }));
+      if (clean.some((r) => !r.e || !r.s || !(r.m >= 0 && r.m <= full))) return json({ error: 'Marks must be between 0 and full marks.' }, 400);
+      const rows = JSON.stringify(clean);
+      // Saving the same student, exam and subject again replaces the old mark
+      await env.DB.batch([
+        q(`DELETE FROM results WHERE exam_name = ? AND (student_email, subject) IN
+          (SELECT json_extract(value, '$.e'), json_extract(value, '$.s') FROM json_each(?))`, exam, rows),
+        q(`INSERT INTO results (student_email, exam_name, subject, marks, full_marks, exam_date)
+          SELECT json_extract(value, '$.e'), ?, json_extract(value, '$.s'), json_extract(value, '$.m'), ?, ? FROM json_each(?)`, exam, full, date, rows),
+      ]);
+      return json({ ok: true, saved: clean.length });
+    }
     if (path === '/api/results' && method === 'GET') {
-      const r = await q('SELECT * FROM results ORDER BY id DESC LIMIT 100').all();
+      const exam = url.searchParams.get('exam');
+      const r = exam ? await q('SELECT * FROM results WHERE exam_name = ?', exam).all()
+        : await q('SELECT * FROM results ORDER BY id DESC LIMIT 100').all();
       return json({ results: r.results });
     }
     if (path === '/api/results' && method === 'POST') {

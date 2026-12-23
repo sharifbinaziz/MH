@@ -332,18 +332,21 @@
             <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Present</th></tr></thead><tbody id="att-body"></tbody></table></div>
           </div>
           <div class="card">
-            <h3>Add a result</h3>
-            <p class="hint">The student sees it on their dashboard.</p>
-            <form class="form-grid" id="res-form">
-              <select name="email" id="res-student" aria-label="Student" required></select>
-              <input name="exam" placeholder="Exam name" required>
-              <input name="subject" placeholder="Subject" required>
-              <input name="marks" type="number" step="any" min="0" placeholder="Marks" required>
-              <input name="full" type="number" step="any" min="1" placeholder="Full marks" required>
-              <input name="date" type="date" aria-label="Exam date" required>
-              <button class="btn" type="submit">Add result</button>
+            <h3>Add results</h3>
+            <p class="hint">Fill in the top row, then type marks. Press Enter to go down. You can also paste cells from Excel. Empty boxes are skipped.</p>
+            <form id="res-form">
+              <div class="form-grid">
+                <input name="exam" placeholder="Exam name" required>
+                <input name="subjects" placeholder="Subjects: Bangla, English, Math" required>
+                <input name="full" type="number" step="any" min="1" placeholder="Full marks" value="100" required>
+                <input name="date" type="date" aria-label="Exam date" required>
+                <input id="res-find" type="search" placeholder="Find student" aria-label="Find student">
+              </div>
+              <div class="tbl-wrap" style="max-height:420px; overflow:auto; margin:14px 0;"><table id="sheet"></table></div>
+              <button class="btn" type="submit">Save all results</button>
             </form>
             <p id="res-msg" role="status"></p>
+            <h3 style="margin-top:24px;">Recently added</h3>
             <div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Exam</th><th>Subject</th><th>Marks</th><th></th></tr></thead><tbody id="res-body"></tbody></table></div>
           </div>
         </div>
@@ -609,10 +612,7 @@
       if (!$('#att-date').value) $('#att-date').value = today();
       if (!$('#res-form').date.value) $('#res-form').date.value = today();
       await loadUsers();
-      const sel = $('#res-student'), keep = sel.value;
-      sel.innerHTML = ''; sel.add(new Option('Choose student', ''));
-      students().forEach((u) => sel.add(new Option(u.name + ' (' + u.email + ')', u.email)));
-      sel.value = keep;
+      buildSheet();
       loadAttendance(); loadResults();
     }
     async function loadAttendance() {
@@ -657,12 +657,83 @@
         });
       } catch (e) { note('#res-msg', e.message, false); }
     }
-    $('#res-form').onsubmit = async (e) => {
-      e.preventDefault(); const f = e.target;
+    const form = $('#res-form'), sheet = $('#sheet');
+    const subjects = () => [...new Set(form.subjects.value.split(',').map((x) => x.trim()).filter(Boolean))];
+    const typed = new Map(); // marks typed but not saved yet
+    let sheetRun = 0;
+    async function buildSheet() {
+      const run = ++sheetRun, subs = subjects(), exam = form.exam.value.trim();
+      let old = [];
+      if (exam && subs.length) { try { old = (await api('GET', '/api/results?exam=' + encodeURIComponent(exam))).results; } catch (e) { note('#res-msg', e.message, false); } }
+      if (run !== sheetRun) return;
+      sheet.innerHTML = '';
+      if (!subs.length || !students().length) { sheet.appendChild(el('caption', 'hint', students().length ? 'Type the subjects to get the mark sheet.' : 'Add students first.')); return; }
+      const head = sheet.createTHead().insertRow();
+      ['Student', ...subs].forEach((t) => head.appendChild(el('th', '', t)));
+      const body = sheet.createTBody();
+      students().forEach((u) => {
+        const tr = body.insertRow();
+        tr.dataset.find = (u.name + ' ' + u.email).toLowerCase();
+        tr.appendChild(el('td', '', u.name));
+        subs.forEach((s) => {
+          const input = el('input'), key = JSON.stringify([exam, u.email, s]);
+          const found = old.find((r) => r.student_email === u.email && r.subject === s);
+          input.type = 'text'; input.inputMode = 'decimal';
+          input.value = typed.has(key) ? typed.get(key) : found ? found.marks : '';
+          input.dataset.email = u.email; input.dataset.subject = s;
+          input.setAttribute('aria-label', u.name + ', ' + s);
+          input.style.cssText = 'width:84px;padding:8px 10px;border:1.5px solid var(--tint-2);border-radius:10px;font:inherit';
+          input.oninput = () => typed.set(key, input.value);
+          tr.insertCell().appendChild(input);
+        });
+      });
+      filterSheet();
+    }
+    function filterSheet() {
+      const q = $('#res-find').value.trim().toLowerCase();
+      sheet.querySelectorAll('tbody tr').forEach((tr) => { tr.hidden = !tr.dataset.find.includes(q); });
+    }
+    $('#res-find').oninput = filterSheet;
+    form.exam.onchange = form.subjects.onchange = buildSheet;
+    form.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+      e.preventDefault(); // Enter must not save a half-filled sheet
+      const s = e.target.dataset.subject;
+      if (!s) return;
+      const col = [...sheet.querySelectorAll('tbody tr:not([hidden]) input')].filter((i) => i.dataset.subject === s);
+      const next = col[col.indexOf(e.target) + 1];
+      if (next) next.focus();
+    });
+    sheet.addEventListener('paste', (e) => {
+      const text = e.clipboardData.getData('text').replace(/\r/g, '').replace(/\n$/, '');
+      if (!/[\t\n]/.test(text) || !e.target.dataset.subject) return;
+      e.preventDefault();
+      const rows = [...sheet.querySelectorAll('tbody tr:not([hidden])')];
+      const top = rows.indexOf(e.target.closest('tr')), left = subjects().indexOf(e.target.dataset.subject);
+      text.split('\n').forEach((line, y) => line.split('\t').forEach((value, x) => {
+        const input = rows[top + y] && rows[top + y].querySelectorAll('input')[left + x];
+        if (input) { input.value = value.trim(); input.oninput(); }
+      }));
+    });
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const full = Number(form.full.value), rows = [];
+      let bad = null;
+      sheet.querySelectorAll('input').forEach((i) => {
+        const v = i.value.trim().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+        const wrong = v !== '' && !(Number(v) >= 0 && Number(v) <= full);
+        i.style.borderColor = wrong ? 'var(--danger)' : 'var(--tint-2)';
+        if (wrong) bad = bad || i;
+        else if (v !== '') rows.push({ email: i.dataset.email, subject: i.dataset.subject, marks: Number(v) });
+      });
+      if (bad) { $('#res-find').value = ''; filterSheet(); bad.focus(); note('#res-msg', 'Check the red box. Marks must be a number from 0 to ' + full + '.', false); return; }
+      if (!rows.length) { note('#res-msg', 'Type at least one mark.', false); return; }
+      const btn = form.querySelector('[type=submit]'); btn.disabled = true;
       try {
-        await api('POST', '/api/results', Object.fromEntries(new FormData(f)));
-        note('#res-msg', 'Result added.', true); f.marks.value = ''; f.elements.email.value = ''; loadResults();
+        const r = await api('POST', '/api/results/sheet', { exam: form.exam.value, full, date: form.date.value, rows });
+        typed.clear(); note('#res-msg', r.saved + ' mark(s) saved.', true); loadResults();
       } catch (err) { note('#res-msg', err.message, false); }
+      btn.disabled = false;
     };
 
     /* ---------- notices to subscribers ---------- */
