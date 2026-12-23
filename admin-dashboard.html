@@ -298,6 +298,16 @@
 
       <!-- Notifications -->
       <section id="view-notifications" hidden>
+        <div class="card" style="margin-bottom:20px;">
+          <h3>Send a notice to subscribers</h3>
+          <p class="hint">Everyone who tapped Subscribe on the website gets this.</p>
+          <form class="form-grid" id="notice-form">
+            <input name="title" placeholder="Title" maxlength="80" required>
+            <input name="body" placeholder="Message" maxlength="200" required>
+            <button class="btn" type="submit">Send notice</button>
+          </form>
+          <p id="notice-msg" role="status"></p>
+        </div>
         <div class="card">
           <h3>Push notifications</h3>
           <p class="hint">Alerts appear on the device you turn this on for, even when this page is closed.</p>
@@ -653,6 +663,21 @@
         await api('POST', '/api/results', Object.fromEntries(new FormData(f)));
         note('#res-msg', 'Result added.', true); f.marks.value = ''; f.elements.email.value = ''; loadResults();
       } catch (err) { note('#res-msg', err.message, false); }
+    };
+
+    /* ---------- notices to subscribers ---------- */
+    $('#notice-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target, btn = f.querySelector('button'), data = Object.fromEntries(new FormData(f));
+      if (!confirm('Send this notice to all subscribers?')) return;
+      btn.disabled = true; note('#notice-msg', 'Sending...', true);
+      try {
+        let cursor = null, sent = 0;
+        do { const r = await api('POST', '/api/notice/send', { ...data, cursor }); sent += r.sent; cursor = r.cursor; } while (cursor);
+        note('#notice-msg', sent ? 'Sent to ' + sent + ' device(s).' : 'No subscribed device received it.', !!sent);
+        if (sent) f.reset();
+      } catch (err) { note('#notice-msg', err.message, false); }
+      btn.disabled = false;
     };
 
     /* ---------- install as phone app ---------- */

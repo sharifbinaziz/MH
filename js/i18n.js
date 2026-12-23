@@ -92,6 +92,12 @@
     'No attendance yet.': 'এখনো কোনো হাজিরা নেই।', 'No results yet.': 'এখনো কোনো ফলাফল নেই।',
     'Could not load your records. Please try again.': 'তথ্য আনা যায়নি। আবার চেষ্টা করুন।',
 
+    'Notices from Mentors Hub': 'মেন্টরস হাবের নোটিশ', 'Subscribe to get class, exam and admission notices on this device.': 'ক্লাস, পরীক্ষা ও ভর্তির নোটিশ এই ডিভাইসে পেতে সাবস্ক্রাইব করুন।',
+    'Subscribe': 'সাবস্ক্রাইব', 'Unsubscribe': 'আনসাবস্ক্রাইব', 'Subscribed. You will get our notices here.': 'সাবস্ক্রাইব হয়েছে। এখানে আমাদের নোটিশ পাবেন।',
+    'You will not get notices on this device.': 'এই ডিভাইসে আর নোটিশ যাবে না।', 'Notifications were not allowed.': 'নোটিফিকেশনের অনুমতি দেওয়া হয়নি।',
+    'Could not subscribe. Please try again.': 'সাবস্ক্রাইব করা যায়নি। আবার চেষ্টা করুন।',
+    'On iPhone, add this site to your Home Screen first, then subscribe.': 'আইফোনে আগে সাইটটি হোম স্ক্রিনে যোগ করুন, তারপর সাবস্ক্রাইব করুন।',
+
     // Browser tab titles
     'Mentors Hub | HSC & SSC Coaching Center – Come to Learn': 'মেন্টরস হাব | এইচএসসি ও এসএসসি কোচিং সেন্টার',
     'Courses & Fees | HSC, SSC & Single Subject – Mentors Hub': 'কোর্স ও ফি – মেন্টরস হাব',

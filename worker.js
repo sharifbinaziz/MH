@@ -146,6 +146,14 @@ async function notifyAdmins(env) {
   return { sent, failed };
 }
 
+// Same tables as schema.sql. Created on first use, so no setup command is needed.
+const TABLES = [
+  "CREATE TABLE IF NOT EXISTS attendance ( student_email TEXT NOT NULL, class_date TEXT NOT NULL, present INTEGER NOT NULL CHECK (present IN (0, 1)), PRIMARY KEY (student_email, class_date) )",
+  "CREATE TABLE IF NOT EXISTS results ( id INTEGER PRIMARY KEY AUTOINCREMENT, student_email TEXT NOT NULL, exam_name TEXT NOT NULL, subject TEXT NOT NULL, marks REAL NOT NULL CHECK (marks >= 0), full_marks REAL NOT NULL CHECK (full_marks > 0), exam_date TEXT NOT NULL )",
+  "CREATE INDEX IF NOT EXISTS idx_results_student ON results (student_email)",
+  "CREATE TABLE IF NOT EXISTS fees ( student_email TEXT NOT NULL, month TEXT NOT NULL, amount INTEGER NOT NULL CHECK (amount >= 0), paid_on TEXT, PRIMARY KEY (student_email, month) )",
+];
+
 /* ---------- API ---------- */
 async function handleApi(request, env, url, ctx) {
   const path = url.pathname;
@@ -244,7 +252,7 @@ async function handleApi(request, env, url, ctx) {
       if (!list.keys.length) return json({ latest: null });
       const m = JSON.parse((await env.USERS.get(list.keys[0].name)) || 'null');
       if (!m) return json({ latest: null });
-      return json({ latest: { name: m.name, subject: m.subject, snippet: String(m.message || '').slice(0, 120) } });
+      return json({ latest: { created: m.created, name: m.name, subject: m.subject, snippet: String(m.message || '').slice(0, 120) } });
     }
     return json({ error: 'Not found' }, 404);
   }
@@ -318,6 +326,51 @@ async function handleApi(request, env, url, ctx) {
     }
   }
 
+  /* ---- student notices (web push) ---- */
+  if (path.startsWith('/api/notice')) {
+    if (!env.USERS) return json({ error: 'Storage (KV binding USERS) is not set up yet.' }, 500);
+    const subKey = async (endpoint) => (await pushKeyFor(endpoint)).replace('push:', 'sub:');
+
+    if (path === '/api/notice' && method === 'GET') {
+      return json({ notice: JSON.parse((await env.USERS.get('notice:latest')) || 'null') });
+    }
+    if (path === '/api/notice/key' && method === 'GET') {
+      if (!pushConfigured(env)) return json({ error: 'Notifications are not available yet.' }, 500);
+      return json({ key: env.VAPID_PUBLIC_KEY });
+    }
+    if ((path === '/api/notice/subscribe' || path === '/api/notice/unsubscribe') && method === 'POST') {
+      const endpoint = String((await request.json().catch(() => ({}))).endpoint || '');
+      if (endpoint.length > 1000 || !pushHostOk(endpoint)) return json({ error: 'This browser\'s push service is not supported.' }, 400);
+      if (path.endsWith('/unsubscribe')) await env.USERS.delete(await subKey(endpoint));
+      else await env.USERS.put(await subKey(endpoint), JSON.stringify({ endpoint }));
+      return json({ ok: true });
+    }
+    if (path === '/api/notice/send' && method === 'POST') {
+      const s = await readSession(request, env);
+      if (!s || s.role !== 'admin') return json({ error: 'Forbidden' }, 403);
+      if (!pushConfigured(env)) return json({ error: 'Push is not configured yet (missing VAPID secrets).' }, 500);
+      const b = await request.json().catch(() => ({}));
+      const title = String(b.title || '').trim().slice(0, 80);
+      const body = String(b.body || '').trim().slice(0, 200);
+      if (!title || !body) return json({ error: 'Write a title and a message.' }, 400);
+      if (!b.cursor) await env.USERS.put('notice:latest', JSON.stringify({ title, body, created: new Date().toISOString() }));
+      // 40 per request keeps within the Worker's limit on outgoing calls; the page asks for the next batch
+      const list = await env.USERS.list({ prefix: 'sub:', cursor: b.cursor || undefined, limit: 40 });
+      let sent = 0;
+      await Promise.all(list.keys.map(async (k) => {
+        try {
+          const raw = await env.USERS.get(k.name);
+          if (!raw) return;
+          const status = await sendPush(env, JSON.parse(raw));
+          if (status === 404 || status === 410) await env.USERS.delete(k.name);
+          else if (status >= 200 && status < 300) sent++;
+        } catch (e) { /* skip this device */ }
+      }));
+      return json({ sent, cursor: list.list_complete ? null : list.cursor });
+    }
+    return json({ error: 'Not found' }, 404);
+  }
+
   /* ---- attendance and results (D1) ---- */
   if (['/api/attendance', '/api/results', '/api/my'].includes(path)) {
     const s = await readSession(request, env);
@@ -325,6 +378,7 @@ async function handleApi(request, env, url, ctx) {
     if (!s || s.role !== need) return json({ error: 'Forbidden' }, 403);
     if (!env.DB) return json({ error: 'Database (D1 binding DB) is not set up yet.' }, 500);
     const q = (sql, ...args) => env.DB.prepare(sql).bind(...args);
+    await env.DB.batch(TABLES.map((t) => env.DB.prepare(t)));
     const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 
     if (path === '/api/my' && method === 'GET') {
@@ -443,7 +497,9 @@ export default {
       try {
         return await handleApi(request, env, url, ctx);
       } catch (e) {
-        return json({ error: 'Server error' }, 500);
+        // Show database errors so they can be fixed; hide everything else
+        const msg = String((e && e.message) || '');
+        return json({ error: msg.startsWith('D1_') ? 'Database error: ' + msg : 'Server error' }, 500);
       }
     }
 
