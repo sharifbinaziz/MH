@@ -75,11 +75,10 @@ async function readSession(request, env) {
   let data;
   try { data = JSON.parse(new TextDecoder().decode(fromB64u(body))); } catch { return null; }
   if (!data.exp || data.exp < Date.now() / 1000) return null;
-  // Non-admin accounts must still exist (so deleting a user ends their access)
+  // Students and teachers: the account must still exist with the same password
   if (data.role !== 'admin') {
-    if (!env.USERS) return null;
-    const u = await env.USERS.get('user:' + data.email);
-    if (!u) return null;
+    const raw = env.USERS && (await env.USERS.get('user:' + data.email));
+    if (!raw || JSON.parse(raw).salt !== data.v) return null;
   }
   return data;
 }
@@ -177,6 +176,13 @@ async function handleApi(request, env, url, ctx) {
       return json({ error: 'Please enter email and password.' }, 400);
     }
 
+    // 8 wrong passwords blocks further tries for up to 15 minutes. Admin is counted per network
+    // (any email may be accepted); others per network and email, so a shared classroom Wi-Fi is not blocked.
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const failKey = `fail:${ip}:${role === 'admin' ? 'admin' : email.slice(0, 150)}:${Math.floor(Date.now() / 900000)}`;
+    const fails = env.USERS ? parseInt((await env.USERS.get(failKey)) || '0', 10) : 0;
+    if (fails >= 8) return json({ error: 'Too many wrong attempts. Try again in 15 minutes.' }, 429);
+
     let session = null;
 
     if (role === 'admin') {
@@ -190,11 +196,14 @@ async function handleApi(request, env, url, ctx) {
       // Always run the hash so timing doesn't reveal whether the account exists
       const { hash } = await hashPassword(password, user ? user.salt : toB64u(new Uint8Array(16)));
       if (user && user.role === role && (await safeEqual(hash, user.hash, env.SESSION_SECRET))) {
-        session = { role: user.role, email: user.email, name: user.name };
+        session = { role: user.role, email: user.email, name: user.name, v: user.salt };
       }
     }
 
-    if (!session) return json({ error: 'Incorrect email or password.' }, 401);
+    if (!session) {
+      if (env.USERS) await env.USERS.put(failKey, String(fails + 1), { expirationTtl: 1800 });
+      return json({ error: 'Incorrect email or password.' }, 401);
+    }
 
     const token = await makeSession(env, session);
     return json({ ok: true, role: session.role, redirect: `/${session.role}-dashboard.html` }, 200, {

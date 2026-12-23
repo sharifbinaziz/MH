@@ -614,6 +614,7 @@ html[lang="bn"] .hero-title { line-height: 1.3; }
 .subscribe { background: #e8f0fe; padding: 2.2rem 0; margin-bottom: -2rem; }
 .subscribe .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .subscribe h3 { color: #0b2447; font-size: 1.45rem; }
-.subscribe button { background: #0d47a1; color: #fff; border: 0; border-radius: 12px; padding: 14px 30px; font: 700 1rem inherit; font-family: inherit; cursor: pointer; }
+.subscribe button { background: #0d47a1; color: #fff; border: 0; border-radius: 12px; padding: 14px 30px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
 .subscribe button:disabled { opacity: .55; cursor: default; }
 .dashboard .subscribe { margin: 1.8rem 0 0; padding: 1.4rem 0; border-radius: 12px; }
+.hero .hero-content .tagline { margin-left: 0; margin-right: 0; }

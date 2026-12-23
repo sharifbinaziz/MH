@@ -81,6 +81,7 @@
     'Student': 'শিক্ষার্থী', 'Teacher': 'শিক্ষক', 'Admin': 'অ্যাডমিন', 'Student Email': 'শিক্ষার্থীর ইমেইল', 'Teacher Email': 'শিক্ষকের ইমেইল',
     'Admin Email': 'অ্যাডমিন ইমেইল', 'Password': 'পাসওয়ার্ড', 'Login as Student': 'শিক্ষার্থী হিসেবে লগইন',
     'Login as Teacher': 'শিক্ষক হিসেবে লগইন', 'Login as Admin': 'অ্যাডমিন হিসেবে লগইন', 'Login failed.': 'লগইন হয়নি।',
+    'Too many wrong attempts. Try again in 15 minutes.': 'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।',
     'Please enter email and password.': 'ইমেইল ও পাসওয়ার্ড দিন।', 'Incorrect email or password.': 'ইমেইল বা পাসওয়ার্ড ভুল।',
     'Student Dashboard': 'শিক্ষার্থী ড্যাশবোর্ড', 'Welcome, Student! Here you can view your courses, assignments, and progress.': 'স্বাগতম! এখানে আপনার কোর্স, অ্যাসাইনমেন্ট ও অগ্রগতি দেখতে পারবেন।',
     'My Courses': 'আমার কোর্স', 'Class Schedule': 'ক্লাস রুটিন', 'Study Materials': 'পড়ার উপকরণ', 'Exam Results': 'পরীক্ষার ফলাফল', 'Mentorship Sessions': 'মেন্টরশিপ সেশন',
