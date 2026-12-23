@@ -1,8 +1,16 @@
 // Mobile menu toggle
 const mobileMenuBtn = document.querySelector('.mobile-menu');
 if (mobileMenuBtn) {
-  mobileMenuBtn.addEventListener('click', function() {
-    document.querySelector('nav ul').classList.toggle('show');
+  const navList = document.querySelector('nav ul');
+  const setMenu = function (open) {
+    navList.classList.toggle('show', open);
+    mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobileMenuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  mobileMenuBtn.addEventListener('click', function () { setMenu(!navList.classList.contains('show')); });
+  navList.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('header')) setMenu(false);
   });
 }
 

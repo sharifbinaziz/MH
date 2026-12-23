@@ -56,7 +56,7 @@
           <li><a href="login.html" class="btn-login">Login</a></li>
         </ul>
       </nav>
-      <div class="mobile-menu"><i class="fas fa-bars"></i></div>
+      <button class="mobile-menu" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
   </header>
 
@@ -71,12 +71,26 @@
           <input type="tel" name="phone" placeholder="Phone Number" maxlength="30" required>
           <select name="subject" required>
             <option value="">Select Course Interest</option>
-            <option>HSC English</option>
-            <option>HSC Mathematics</option>
-            <option>Science Group</option>
-            <option>Business Studies</option>
-            <option>Crash Course</option>
-            <option>Personal Mentorship</option>
+            <optgroup label="HSC">
+              <option>HSC - EBI</option>
+              <option>HSC - Business Studies</option>
+              <option>HSC - Arts</option>
+              <option>HSC Exam Batch</option>
+            </optgroup>
+            <optgroup label="SSC Special (2027 / 2028)">
+              <option>SSC Class 9-10 - Science</option>
+              <option>SSC Class 9-10 - Business Studies</option>
+              <option>SSC Class 9-10 - Arts</option>
+              <option>Class 8</option>
+              <option>Class 7</option>
+              <option>Class 5-6</option>
+              <option>Class 4</option>
+              <option>SSC Exam Batch</option>
+            </optgroup>
+            <optgroup label="Single Subject">
+              <option>1 Subject</option>
+              <option>2 Subjects</option>
+            </optgroup>
           </select>
           <textarea name="message" placeholder="Message" rows="5" maxlength="2000"></textarea>
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
