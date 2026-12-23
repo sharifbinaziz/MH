@@ -10,7 +10,7 @@ body {
   color: #2c3e50;
   background: #fafaf9;
   overflow-x: hidden;
-  cursor: url('images/cursor-logo.png') 12 12, auto;
+  cursor: url('../images/cursor-logo.png') 12 12, auto;
 }
 
 .container {
